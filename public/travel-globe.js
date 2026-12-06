@@ -81,9 +81,9 @@
         if (container.dataset.globeReady !== "true") showUnavailable();
       });
       const regions = [
-        { id: "globe-americas", center: [-90, 15] },
-        { id: "globe-europe-africa", center: [15, 20] },
-        { id: "globe-asia", center: [100, 25] }
+        { id: "globe-americas", center: [-75, 15] },
+        { id: "globe-europe-africa", center: [30, 20] },
+        { id: "globe-asia", center: [115, 25] }
       ];
       regions.forEach(region => {
         document.getElementById(region.id).addEventListener("click", () => {

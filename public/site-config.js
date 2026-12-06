@@ -364,9 +364,9 @@ window.JIAJIE_SITE = {
     ]
   },
   "travel": {
-    "count": "85–89",
-    "unit": "countries",
-    "asOf": "September 3, 2026",
+    "count": "91–95",
+    "unit": "countries/regions",
+    "asOf": "December 6, 2026",
     "qualifier": "Depending on how you count.",
     "map": {
       "title": "My steps around the world",
@@ -376,6 +376,14 @@ window.JIAJIE_SITE = {
       "creditUrl": "https://beeneverywhere.net/user/GeniusYe"
     },
     "latest": [
+      {
+        "places": ["Liberia", "Belgium", "Luxemburg"],
+        "date": "December 2026"
+      },
+      {
+        "places": ["Guinea-Bissau", "Guinea-Conakry", "Sierra Leone"],
+        "date": "November 2026"
+      },
       {
         "places": ["Estonia", "Latvia", "Lithuania"],
         "date": "August 2026"
@@ -389,12 +397,8 @@ window.JIAJIE_SITE = {
         "date": "November 2025"
       },
       {
-        "places": ["Suriname", "Honduras", "Nicaragua"],
+        "places": ["Suriname", "Honduras"],
         "date": "September 2025"
-      },
-      {
-        "places": ["Morocco", "Senegal", "the Gambia", "Cote d'Ivoire"],
-        "date": "May 2025"
       }
     ],
     "initialPhotos": 5,

@@ -89,7 +89,7 @@ async function assertUnavailable(page) {
         assert.deepEqual(await mapState(page), { unavailable: false, loading: false, globe: true, controls: true });
         assert.deepEqual(await page.evaluate(() => window.__startupViolations), []);
       }
-      for (const [id, longitude] of [["globe-americas", -90], ["globe-europe-africa", 15], ["globe-asia", 100]]) {
+      for (const [id, longitude] of [["globe-americas", -75], ["globe-europe-africa", 30], ["globe-asia", 115]]) {
         await page.locator("#" + id).click();
         await page.waitForFunction(lng => Math.abs(window.__travelMap.getCenter().lng - lng) < 0.1 && !window.__travelMap.isMoving(), longitude);
       }
