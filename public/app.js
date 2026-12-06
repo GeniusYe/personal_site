@@ -382,25 +382,29 @@
     } else if (!song && musicDialog.open) musicDialog.close();
   }
   // ---- The scrolling story, photo collections, and project gallery. ----
-  const { shuffledPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd } = window.JIAJIE_PHOTO_LAYOUT;
+  const { shuffledPhotoRows, twoColumnPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd } = window.JIAJIE_PHOTO_LAYOUT;
 
   const galleryDialog = $("#gallery-dialog");
   const project = config.project || {};
   const travel = config.travel || {};
   const culture = config.culture || {};
-  // Shuffle once per page load so each batch and the viewer share the same order.
+  // Match the breakpoint for both photo grids in scroll.css.
+  const twoColumnPhotoGrid = window.matchMedia("(max-width: 700px)");
+  // Shuffle once per page load, then pair those same photos for narrow screens.
   const travelRows = shuffledPhotoRows((Array.isArray(travel.photos) ? travel.photos : []).filter(p => p && imageURL(p.src)));
-  const travelPhotos = travelRows.flat();
-  const travelSpans = photoRowSpans(travelRows);
-  const travelRowEnds = photoRowEnds(travelRows);
+  let travelLayout = photoGridLayout(travelRows);
   const projectPhotos = (Array.isArray(project.photos) ? project.photos : []).filter(p => p && imageURL(p.src));
   const galleryVideo = $("#gallery-video");
   const cultureRows = shuffledPhotoRows((Array.isArray(culture.photos) ? culture.photos : []).filter(p => p && imageURL(p.src)));
-  const culturePhotos = cultureRows.flat();
-  const cultureSpans = photoRowSpans(cultureRows);
+  let cultureLayout = photoGridLayout(cultureRows);
   let galleryState = { items: [], index: 0, mode: "travel", opener: null };
   let travelRendered = 0;
   let travelObserver = null;
+
+  function photoGridLayout(desktopRows) {
+    const rows = twoColumnPhotoGrid.matches ? twoColumnPhotoRows(desktopRows.flat()) : desktopRows;
+    return { photos: rows.flat(), spans: photoRowSpans(rows), rowEnds: photoRowEnds(rows) };
+  }
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -658,11 +662,11 @@
   function makeCultureCard(photo, index) {
     const title = photo.title || `Photograph ${index + 1}`;
     const figure = element("figure", `culture-card${photo.wide ? " culture-card-wide" : ""}`);
-    figure.style.setProperty("--photo-columns", cultureSpans[index]);
+    figure.style.setProperty("--photo-columns", cultureLayout.spans[index]);
     const link = outgoingLink(imageURL(photo.src), undefined, "culture-open");
     link.setAttribute("aria-haspopup", "dialog");
     link.setAttribute("aria-controls", "gallery-dialog");
-    link.setAttribute("aria-label", `View ${[title, photo.location].filter(Boolean).join(" · ")} (${index + 1} of ${culturePhotos.length})`);
+    link.setAttribute("aria-label", `View ${[title, photo.location].filter(Boolean).join(" · ")} (${index + 1} of ${cultureLayout.photos.length})`);
     const frame = element("span", "culture-image image-frame");
     const number = String(index + 1).padStart(2, "0");
     const placeholder = element("span", "image-placeholder", number);
@@ -681,7 +685,7 @@
     link.append(frame, caption);
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (openGallery(culturePhotos, index, "culture", link)) event.preventDefault();
+      if (openGallery(cultureLayout.photos, index, "culture", link)) event.preventDefault();
     });
     figure.append(link);
     const details = element("figcaption", "culture-details");
@@ -697,17 +701,17 @@
     return figure;
   }
   const cultureGrid = $("#culture-photos");
-  if (cultureGrid && culturePhotos.length) {
+  if (cultureGrid && cultureLayout.photos.length) {
     setText("#culture-eyebrow", culture.eyebrow || "Clothes & culture");
     setText("#culture-title", culture.title || "Dressed for the journey.");
     setText("#culture-description", culture.description || "");
     $("#culture-description").hidden = !culture.description;
-    cultureGrid.replaceChildren(...culturePhotos.map(makeCultureCard));
+    cultureGrid.replaceChildren(...cultureLayout.photos.map(makeCultureCard));
   }
 
   function makePostcard(photo, index) {
     const figure = element("figure", `postcard${photo.wide ? " postcard-wide" : ""}${photo.square ? " postcard-square" : ""}${photo.originalFraming ? " postcard-original" : ""}`);
-    figure.style.setProperty("--photo-columns", travelSpans[index]);
+    figure.style.setProperty("--photo-columns", travelLayout.spans[index]);
     const link = outgoingLink(imageURL(photo.src), undefined, "postcard-open");
     link.setAttribute("aria-haspopup", "dialog");
     link.setAttribute("aria-controls", "gallery-dialog");
@@ -729,7 +733,7 @@
     link.append(frame, caption);
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (openGallery(travelPhotos, index, "travel", link)) event.preventDefault();
+      if (openGallery(travelLayout.photos, index, "travel", link)) event.preventDefault();
     });
     figure.append(link);
     const credits = element("figcaption", "photo-credits");
@@ -738,23 +742,27 @@
   }
   // A finite, honest collection with infinite-scroll-style progressive loading.
   // Adding more travel.photos makes the feed longer; nothing is repeated.
-  function addTravelBatch(size, announce = true) {
-    // Finish the desktop row so progressive loading never strands a wide photo.
-    const end = photoBatchEnd(travelRowEnds, travelRendered, size);
-    const fragment = document.createDocumentFragment();
-    for (let i = travelRendered; i < end; i++) fragment.append(makePostcard(travelPhotos[i], i));
-    $("#travel-photos").append(fragment);
-    const added = end - travelRendered;
-    travelRendered = end;
-    const more = travelRendered < travelPhotos.length;
+  const travelGrid = $("#travel-photos");
+  function updateTravelLoadState() {
+    const more = travelRendered < travelLayout.photos.length;
     $("#travel-sentinel").hidden = !more;
-    if (announce) setText("#travel-load-status", `${added} more photographs loaded. ${travelRendered} of ${travelPhotos.length} shown.`);
     if (!more) travelObserver?.disconnect();
     scheduleReadingUpdate();
   }
+
+  function addTravelBatch(size, announce = true) {
+    const end = photoBatchEnd(travelLayout.rowEnds, travelRendered, size);
+    const fragment = document.createDocumentFragment();
+    for (let i = travelRendered; i < end; i++) fragment.append(makePostcard(travelLayout.photos[i], i));
+    travelGrid.append(fragment);
+    const added = end - travelRendered;
+    travelRendered = end;
+    if (announce) setText("#travel-load-status", `${added} more photographs loaded. ${travelRendered} of ${travelLayout.photos.length} shown.`);
+    updateTravelLoadState();
+  }
   function renderRemainingPostcards() {
-    while (travelRendered < travelPhotos.length) {
-      addTravelBatch(travelPhotos.length - travelRendered, false);
+    while (travelRendered < travelLayout.photos.length) {
+      addTravelBatch(travelLayout.photos.length - travelRendered, false);
     }
   }
   // Finish inserting rows before native anchor scrolling measures the NSFW entry.
@@ -766,26 +774,67 @@
     });
   }
   window.addEventListener("hashchange", () => {
-    if (location.hash !== "#body-positive" || travelRendered === travelPhotos.length) return;
+    if (location.hash !== "#body-positive" || travelRendered === travelLayout.photos.length) return;
     renderRemainingPostcards();
     $("#body-positive").scrollIntoView({ block: "start" });
   });
-  $("#travel-photos").replaceChildren();
+  travelGrid.replaceChildren();
   $("#load-more-photos").addEventListener("click", () => {
     const firstNew = travelRendered;
     addTravelBatch(travel.batchSize);
     // Keep keyboard users in the collection after the load-more button disappears.
-    const nextLink = $("#travel-photos").children[firstNew]?.querySelector("a");
+    const nextLink = travelGrid.children[firstNew]?.querySelector("a");
     nextLink?.focus({ preventScroll: true });
   });
   addTravelBatch(travel.initialPhotos || 5, false);
   if (location.hash === "#body-positive") renderRemainingPostcards();
-  if ("IntersectionObserver" in window && travelRendered < travelPhotos.length) {
+  if ("IntersectionObserver" in window && travelRendered < travelLayout.photos.length) {
     travelObserver = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting) && !document.body.classList.contains("modal-open")) addTravelBatch(travel.batchSize);
     }, { rootMargin: "280px 0px" });
     travelObserver.observe($("#travel-sentinel"));
   }
+
+  function replacePhotoCards(grid, previousPhotos, photos, cards) {
+    const previousCards = [...grid.children];
+    function matchingLink(link) {
+      const index = previousCards.indexOf(link?.closest("figure"));
+      if (index < 0) return link;
+      const linkIndex = [...previousCards[index].querySelectorAll("a")].indexOf(link);
+      return cards[photos.indexOf(previousPhotos[index])]?.querySelectorAll("a")[linkIndex];
+    }
+    const focused = document.activeElement;
+    const nextFocus = matchingLink(focused);
+    galleryState.opener = matchingLink(galleryState.opener);
+    grid.replaceChildren(...cards);
+    if (nextFocus !== focused) nextFocus?.focus({ preventScroll: true });
+  }
+
+  twoColumnPhotoGrid.addEventListener("change", () => {
+    const previousCulture = cultureLayout.photos;
+    const previousTravel = travelLayout.photos;
+    cultureLayout = photoGridLayout(cultureRows);
+    travelLayout = photoGridLayout(travelRows);
+
+    if (cultureGrid && cultureLayout.photos.length) {
+      replacePhotoCards(cultureGrid, previousCulture, cultureLayout.photos, cultureLayout.photos.map(makeCultureCard));
+    }
+
+    // Include every previously shown postcard and finish the row it lands in.
+    const visible = new Set(previousTravel.slice(0, travelRendered));
+    const lastVisible = travelLayout.photos.findLastIndex(photo => visible.has(photo)) + 1;
+    travelRendered = travelLayout.rowEnds.find(end => end >= lastVisible) ?? 0;
+    const postcards = travelLayout.photos.slice(0, travelRendered).map(makePostcard);
+    replacePhotoCards(travelGrid, previousTravel, travelLayout.photos, postcards);
+    updateTravelLoadState();
+
+    if (galleryDialog.open && (galleryState.mode === "travel" || galleryState.mode === "culture")) {
+      const photo = galleryState.items[galleryState.index];
+      galleryState.items = (galleryState.mode === "travel" ? travelLayout : cultureLayout).photos;
+      galleryState.index = galleryState.items.indexOf(photo);
+      renderGalleryImage();
+    }
+  });
 
   // The new series feature is one cover on the page, not a wall of photographs.
   const projectCard = $("#project-card");
