@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { shuffledPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd } = require("../public/photo-layout.js");
+const { shuffledPhotoRows, twoColumnPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd } = require("../public/photo-layout.js");
 
 function photos(wide, single) {
   return Array.from({ length: wide + single }, (_, id) => ({ id, wide: id < wide }));
@@ -36,6 +36,13 @@ test("a landscape and portrait receive two-thirds and one-third of a row", () =>
 test("three portraits fill one row", () => {
   const rows = shuffledPhotoRows(photos(0, 3), seededRandom(2));
   assert.deepEqual(photoRowSpans(rows), [2, 2, 2]);
+});
+
+test("two columns pair narrow photos across wide rows and leave any extra narrow photo at the end", () => {
+  const [wide1, wide2, wide3, narrow1, narrow2, narrow3] = photos(3, 3);
+  assert.deepEqual(twoColumnPhotoRows([narrow1, wide1, narrow2, wide2, narrow3, wide3]), [
+    [narrow1, narrow2], [wide1], [wide2], [wide3], [narrow3]
+  ]);
 });
 
 test("two remaining portraits fill the final row equally", () => {

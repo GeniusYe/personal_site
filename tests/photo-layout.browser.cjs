@@ -52,6 +52,19 @@ function assertDesktopRows(state) {
   }
 }
 
+function assertTwoColumnRows(state, unpaired = 0) {
+  for (const [index, row] of state.rows.entries()) {
+    if (row.cards.some(card => card.wide)) {
+      assert.equal(row.cards.length, 1, "a wide card has its own row");
+      assert.equal(row.span, 2);
+    } else {
+      const expected = index === state.rows.length - 1 ? 2 - unpaired : 2;
+      assert.equal(row.cards.length, expected, "narrow cards share a row whenever a pair is available");
+      assert.equal(row.span, expected);
+    }
+  }
+}
+
 (async () => {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -69,11 +82,13 @@ function assertDesktopRows(state) {
         const culture = await inspect(page, ".culture-card");
         assert.equal(culture.count, 12);
         if (width > 700) assertDesktopRows(culture);
+        else assertTwoColumnRows(culture, 1);
         while (true) {
           const state = await inspect(page, ".postcard");
           assert.equal(state.count, state.unique);
           assert(!state.overflow);
           if (width > 700) assertDesktopRows(state);
+          else assertTwoColumnRows(state);
           if (await page.locator("#travel-sentinel").isHidden()) { assert.equal(state.count, 32); break; }
           await page.locator("#load-more-photos").evaluate(button => button.click());
         }
@@ -92,6 +107,38 @@ function assertDesktopRows(state) {
       console.log(`PASS ${width}px: full rows, all batches, 32 unique postcards, viewer order and wraparound`);
       await page.close();
     }
+
+    const resizePage = await browser.newPage({ viewport: { width: 950, height: 950 } });
+    await resizePage.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
+    await resizePage.addInitScript(() => { delete window.IntersectionObserver; });
+    await resizePage.goto(origin);
+    const cultureLinks = resizePage.locator(".culture-open");
+    const postcardLinks = resizePage.locator(".postcard-open");
+    const hrefs = links => links.evaluateAll(nodes => nodes.map(link => link.href));
+    const desktopCulture = await hrefs(cultureLinks);
+    const desktopPostcards = await hrefs(postcardLinks);
+    const opener = desktopCulture[0];
+    await cultureLinks.first().evaluate(link => link.click());
+    await resizePage.setViewportSize({ width: 390, height: 950 });
+    await resizePage.waitForFunction(() => document.querySelector(".culture-card-wide").style.getPropertyValue("--photo-columns") === "6");
+    assertTwoColumnRows(await inspect(resizePage, ".culture-card"), 1);
+    assertTwoColumnRows(await inspect(resizePage, ".postcard"));
+    const resizedPostcards = await hrefs(postcardLinks);
+    assert(desktopPostcards.every(href => resizedPostcards.includes(href)), "resize keeps every loaded postcard");
+    const mobileCulture = await hrefs(cultureLinks);
+    const galleryImage = resizePage.locator("#gallery-image");
+    assert.equal(await galleryImage.evaluate(img => img.src), opener);
+    await resizePage.keyboard.press("ArrowRight");
+    assert.equal(await galleryImage.evaluate(img => img.src), mobileCulture[(mobileCulture.indexOf(opener) + 1) % mobileCulture.length]);
+    await resizePage.keyboard.press("Escape");
+    await resizePage.waitForFunction(href => document.activeElement.href === href, opener);
+    await resizePage.setViewportSize({ width: 950, height: 950 });
+    await resizePage.waitForFunction(() => document.querySelector(".culture-card-wide").style.getPropertyValue("--photo-columns") === "4");
+    assert.deepEqual(await hrefs(cultureLinks), desktopCulture);
+    assertDesktopRows(await inspect(resizePage, ".postcard"));
+    await resizePage.close();
+    console.log("PASS resizing preserves loaded postcards, the open photo, viewer order and focus");
+
     const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
     await page.goto(origin + "/#postcards");
     for (let attempt = 0; attempt < 20 && await page.locator("#travel-sentinel").isVisible(); attempt++) {

@@ -33,6 +33,28 @@
     return shuffled(rows, random).concat(remainingWideRows, single.length ? [single] : []);
   }
 
+  function twoColumnPhotoRows(photos) {
+    const rows = [];
+    let pendingPair;
+    for (const photo of photos) {
+      if (photo.wide) {
+        rows.push([photo]);
+      } else if (pendingPair) {
+        pendingPair.push(photo);
+        pendingPair = undefined;
+      } else {
+        pendingPair = [photo];
+        rows.push(pendingPair);
+      }
+    }
+    // Keep an unpaired narrow photo at the end when the narrow count is odd.
+    if (pendingPair) {
+      rows.splice(rows.indexOf(pendingPair), 1);
+      rows.push(pendingPair);
+    }
+    return rows;
+  }
+
   function photoRowSpans(rows) {
     // Six grid tracks allow thirds, two-thirds, and halves without empty slots.
     return rows.flatMap(row => {
@@ -53,5 +75,5 @@
     return rowEnds.find(rowEnd => rowEnd >= requestedEnd) ?? total;
   }
 
-  return { shuffledPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd };
+  return { shuffledPhotoRows, twoColumnPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd };
 });
