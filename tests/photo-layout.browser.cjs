@@ -108,7 +108,7 @@ function assertTwoColumnRows(state, unpaired = 0) {
       assert.notEqual(embedURL.searchParams.get("autoplay"), "1");
       const controls = page.locator("#project-switch");
       assert.deepEqual(await controls.locator(":scope > *").evaluateAll(items => items.map(item => item.id)),
-        ["show-trailer", "project-watch", "show-gallery"]);
+        ["show-gallery", "show-trailer", "project-watch"]);
       const playlist = controls.getByRole("link", { name: /YouTube playlist/ });
       assert.equal(await playlist.getAttribute("href"), "https://www.youtube.com/playlist?list=PLHIxE_LvN0gA");
       assert.equal(await playlist.getAttribute("target"), "_blank");
