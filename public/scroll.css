@@ -163,11 +163,18 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
 .gallery-body { padding: 15px 30px 27px; }
 .gallery-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 15px; margin-bottom: 20px; }
 .gallery-heading h2 { font: 39px/1.12 var(--serif); margin: 0; letter-spacing: -1px; }
-.is-project .gallery-heading h2 { text-wrap: balance; }
+.is-project .gallery-heading { align-items: center; }
+.is-project .gallery-heading h2 { text-wrap: pretty; }
 .gallery-heading p { font-size: 11px; color: #757e69; margin: 8px 0 0; }
 .gallery-count { font-size: 11px; color: #6c795e; border: 1px solid #d6dccb; border-radius: 20px; padding: 5px 11px; white-space: nowrap; }
-.project-viewing { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-.project-viewing a { gap: 10px; }
+.project-switch { display: flex; flex-shrink: 0; margin-left: auto; padding: 3px; border-radius: 30px; background: #eef0e7; }
+.project-switch button { display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 26px; background: transparent; min-height: 40px; padding: 0 20px; font-size: 12px; }
+.project-switch button:hover { background: #e0e5d7; }
+.project-switch button[aria-pressed="true"] { background: var(--forest); color: var(--paper); }
+.project-player iframe { display: block; width: 100%; aspect-ratio: 16/9; min-height: 200px; max-height: calc(100dvh - 260px); border: 0; border-radius: 12px; background: #16241e; }
+.project-links { display: flex; gap: 6px 20px; flex-wrap: wrap; justify-content: space-between; font-size: 12px; }
+.project-links a { padding-block: 12px 3px; text-decoration: underline; text-underline-offset: 3px; }
+.project-links a:hover { color: var(--muted); }
 .gallery-figure { min-width: 0; margin: 0; }
 /* The project selector shares the stage height and scrolls independently. */
 .gallery-dialog.is-project { --gallery-stage-height: clamp(160px,48vh,480px); --gallery-stage-height: clamp(160px,48dvh,480px); }
@@ -206,7 +213,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
 .project-details-intro { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .project-details-intro h3 { font: 28px var(--serif); margin: 6px 0 0; letter-spacing: -.65px; }
 .project-details-intro .eyebrow { font-size: 8px; color: #758067; }
-.detail-status { font-size: 9px; border: 1px solid #cdd6bd; border-radius: 25px; padding: 6px 11px; background: #edf1e4; }
+.detail-status { font-size: 9px; border: 1px solid #cdd6bd; border-radius: 25px; padding: 6px 11px; background: #edf1e4; white-space: nowrap; }
 .project-details > p { max-width: 720px; font-size: 13px; color: var(--muted); line-height: 1.85; }
 .project-facts { display: grid; grid-template-columns: 1.3fr .65fr 1.15fr; gap: 15px; padding: 18px 0; margin: 17px 0 5px; border-top: 1px solid #e2e4d8; border-bottom: 1px solid #e2e4d8; }
 .project-facts dt { font-size: 8px; text-transform: uppercase; letter-spacing: 1.2px; color: #78826b; }
@@ -328,8 +335,14 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
  .gallery-heading h2 { font-size:30px; }
  .gallery-heading p { font-size:10px; }
  .gallery-count { font-size:10px; padding:4px 9px; }
- .project-viewing { gap:8px; margin-bottom:16px; }
- .project-viewing a { flex:1; gap:6px; font-size:11px; padding-inline:8px; }
+ /* Keep the media switch still when the photo count appears beside the subtitle. */
+ .is-project .gallery-heading { display:grid; grid-template-columns:minmax(0,1fr); row-gap:14px; }
+ .is-project .gallery-heading > div:first-child { grid-area:1/1; }
+ .is-project .gallery-count { grid-area:1/1; place-self:end; padding-block:3px; }
+ .project-switch { margin-left:0; }
+ .project-switch button { flex:1 auto; padding-inline:8px; font-size:11px; }
+ .project-player iframe { border-radius:9px; }
+ .project-links { column-gap:8px; font-size:11px; }
  .gallery-stage { height:46dvh; min-height:180px; border-radius:9px; }
  .gallery-dialog.is-map .gallery-stage { height:auto; aspect-ratio:1000/636; min-height:0; }
  .gallery-caption { gap:13px; margin-top:15px; }

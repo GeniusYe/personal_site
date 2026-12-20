@@ -386,6 +386,8 @@
 
   const galleryDialog = $("#gallery-dialog");
   const project = config.project || {};
+  const projectPlayer = $("#project-player");
+  const playlistEmbed = youtubePlaylistEmbed(project.watchUrl);
   const travel = config.travel || {};
   const culture = config.culture || {};
   // Match the breakpoint for both photo grids in scroll.css.
@@ -462,6 +464,47 @@
       history.replaceState(history.state, "", url);
     } catch { /* File previews still have fully usable dialogs. */ }
   }
+  function youtubePlaylistEmbed(value) {
+    const href = webURL(value);
+    if (!href) return null;
+    const url = new URL(href);
+    const list = url.searchParams.get("list");
+    if (!["www.youtube.com", "youtube.com"].includes(url.hostname) ||
+        url.pathname !== "/playlist" || !list || !/^[\w-]+$/.test(list)) return null;
+    return `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&playsinline=1`;
+  }
+  function showGalleryMedia(watch) {
+    const isProject = galleryState.mode === "project";
+    const canWatch = isProject && Boolean(playlistEmbed);
+    const watching = canWatch && watch;
+    $("#project-switch").hidden = !canWatch;
+    $("#show-playlist").setAttribute("aria-pressed", String(watching));
+    $("#show-gallery").setAttribute("aria-pressed", String(!watching));
+    // Keep the external links available for projects without an embeddable playlist.
+    $("#project-viewing").hidden = !isProject || (canWatch && !watching);
+    $("#gallery-media").hidden = watching;
+    $(".gallery-image-actions", galleryDialog).hidden = watching;
+    if (!watching) {
+      projectPlayer.replaceChildren();
+      renderGalleryImage();
+      return;
+    }
+    $("#gallery-count").hidden = true;
+    stopGalleryVideo();
+    const frame = document.createElement("iframe");
+    frame.title = `${project.title} ${project.season} — YouTube playlist`;
+    frame.src = playlistEmbed;
+    frame.allow = "encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    projectPlayer.replaceChildren(frame);
+  }
+  $("#show-playlist").addEventListener("click", () => {
+    if (!projectPlayer.firstChild) showGalleryMedia(true);
+  });
+  $("#show-gallery").addEventListener("click", () => {
+    if (projectPlayer.firstChild) showGalleryMedia(false);
+  });
   function stopGalleryVideo() {
     galleryVideo.pause();
     if (galleryVideo.hasAttribute("src")) {
@@ -553,10 +596,10 @@
     const [eyebrow, title, subtitle] = headings[mode] || headings.travel;
     setText("#gallery-eyebrow", eyebrow);
     setText("#gallery-title", title);
+    $("#close-gallery").setAttribute("aria-label", mode === "project" ? "Close series details" : "Close photo gallery");
     setText("#gallery-subtitle", subtitle);
     $("#gallery-subtitle").hidden = !subtitle;
     $("#project-details").hidden = mode !== "project";
-    $("#project-viewing").hidden = mode !== "project";
     const thumbnails = $("#gallery-thumbnails");
     thumbnails.replaceChildren();
     thumbnails.hidden = mode !== "project";
@@ -584,7 +627,7 @@
         thumbnails.append(button);
       });
     }
-    renderGalleryImage();
+    showGalleryMedia(true);
     if (!galleryDialog.open) { lockScroll(); galleryDialog.showModal(); }
     thumbnails.scrollTop = 0;
     galleryDialog.scrollTop = 0;
@@ -594,6 +637,7 @@
   }
   $("#close-gallery").addEventListener("click", () => galleryDialog.close());
   galleryDialog.addEventListener("close", () => {
+    projectPlayer.replaceChildren();
     stopGalleryVideo();
     toast.classList.remove("visible");
     document.body.append(toast);
@@ -605,7 +649,7 @@
   $("#gallery-prev").addEventListener("click", () => moveGallery(-1));
   $("#gallery-next").addEventListener("click", () => moveGallery(1));
   galleryDialog.addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT|VIDEO/.test(event.target.tagName)) return;
+    if (projectPlayer.firstChild || event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT|VIDEO/.test(event.target.tagName)) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); moveGallery(-1); }
     if (event.key === "ArrowRight") { event.preventDefault(); moveGallery(1); }
   });
@@ -848,7 +892,7 @@
     $("#project-cover").width = Number(cover.width) || 1429;
     $("#project-cover").height = Number(cover.height) || 1056;
     projectCard.href = imageURL(cover.src);
-    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${project.status}: trailer, series details, and ${mediaCount}`);
+    projectCard.setAttribute("aria-label", `Watch and explore ${project.title} ${project.season}, ${project.status}: trailer, series details, and ${mediaCount}`);
     projectCard.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (openGallery(projectPhotos, 0, "project", projectCard)) event.preventDefault();
