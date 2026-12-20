@@ -386,7 +386,6 @@
 
   const galleryDialog = $("#gallery-dialog");
   const project = config.project || {};
-  let projectStatus = project.status;
   const projectPlayer = $("#project-player");
   const hasTrailer = /^[\w-]{11}$/.test(project.youtubeTrailerId || "");
   const travel = config.travel || {};
@@ -575,7 +574,7 @@
     galleryDialog.classList.toggle("is-map", mode === "map");
     galleryDialog.classList.toggle("is-culture", mode === "culture");
     const headings = {
-      project: [projectStatus, [project.title, project.season].filter(Boolean).join(" "), [project.format, project.location].filter(Boolean).join(" · ")],
+      project: [null, [project.title, project.season].filter(Boolean).join(" "), [project.format, project.location].filter(Boolean).join(" · ")],
       map: ["The places so far", travel.map?.title, [
         travel.asOf && `As of ${travel.asOf}`,
         [travel.count, travel.unit].filter(Boolean).join(" "),
@@ -585,7 +584,8 @@
       travel: ["The photo journal", "Postcards from the road", "A few moments, from a world of places."]
     };
     const [eyebrow, title, subtitle] = headings[mode] || headings.travel;
-    setText("#gallery-eyebrow", eyebrow);
+    if (mode === "project") renderProjectRelease();
+    else setText("#gallery-eyebrow", eyebrow);
     setText("#gallery-title", title);
     $("#close-gallery").setAttribute("aria-label", mode === "project" ? "Close series details" : "Close photo gallery");
     setText("#gallery-subtitle", subtitle);
@@ -874,31 +874,43 @@
 
   // The new series feature is one cover on the page, not a wall of photographs.
   const projectCard = $("#project-card");
+  const videoCount = projectPhotos.filter(item => item.type === "video").length;
+  const photoCount = projectPhotos.length - videoCount;
+  const mediaCount = [`${photoCount} photos`, videoCount ? `${videoCount} video${videoCount === 1 ? "" : "s"}` : ""].filter(Boolean).join(" + ");
+  let releaseTimer;
+
+  // Every release label uses the same instant and the same Eastern calendar date.
+  function renderProjectRelease() {
+    clearTimeout(releaseTimer);
+    const release = new Date(project.outNowAt);
+    const remaining = release.getTime() - Date.now();
+    const date = month => release.toLocaleDateString("en-US", {
+      timeZone: "America/New_York", month, day: "numeric", year: "numeric"
+    });
+    const scheduled = Number.isFinite(remaining);
+    const status = !scheduled ? project.format
+      : remaining > 0 ? `Available on ${date("short").replace(",", "")}` : project.status;
+    setText("#detail-release", scheduled ? date("long") : "");
+    setText("#project-status", status);
+    setText("#detail-status", status);
+    if (galleryState.mode === "project") setText("#gallery-eyebrow", status);
+    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${status}: trailer, YouTube playlist, series details, and ${mediaCount}`);
+    // Cap long waits to avoid overflowing the browser's timer delay.
+    if (remaining > 0) releaseTimer = setTimeout(renderProjectRelease, Math.min(remaining, 86400000));
+  }
+
   if (projectPhotos.length) {
-    const videoCount = projectPhotos.filter(item => item.type === "video").length;
-    const photoCount = projectPhotos.length - videoCount;
-    const mediaCount = [`${photoCount} photos`, videoCount ? `${videoCount} video${videoCount === 1 ? "" : "s"}` : ""].filter(Boolean).join(" + ");
     const cover = projectPhotos[0];
     setImage($("#project-cover"), cover.thumbnail || cover.src, cover.alt);
     $("#project-cover").width = Number(cover.width) || 1429;
     $("#project-cover").height = Number(cover.height) || 1056;
     projectCard.href = imageURL(cover.src);
-    const outNowAt = Date.parse(project.outNowAt);
-    let statusTimer;
-    function updateProjectStatus() {
-      clearTimeout(statusTimer);
-      const remaining = outNowAt - Date.now();
-      projectStatus = remaining > 0 ? project.availabilityNote : project.status;
-      setText("#project-status", projectStatus);
-      setText("#detail-status", projectStatus);
-      if (galleryState.mode === "project") setText("#gallery-eyebrow", projectStatus);
-      projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${projectStatus}: trailer, YouTube playlist, series details, and ${mediaCount}`);
-      // Cap long waits to avoid overflowing the browser's timer delay.
-      if (remaining > 0) statusTimer = setTimeout(updateProjectStatus, Math.min(remaining, 86400000));
-    }
-    updateProjectStatus();
+    renderProjectRelease();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) renderProjectRelease();
+    });
     window.addEventListener("pageshow", event => {
-      if (event.persisted) updateProjectStatus();
+      if (event.persisted) renderProjectRelease();
     });
     projectCard.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -910,14 +922,12 @@
     setText("#project-format", [project.format, project.location].filter(Boolean).join(" · "));
     setText("#project-tagline", project.tagline);
     setText("#project-role", project.role);
-    setText("#project-release-note", project.releaseNote);
     setText("#project-details-title", [project.title, project.season].filter(Boolean).join(" · "));
     setText("#project-description", project.description);
     setText("#project-personal-note", project.personalNote);
     renderPhotoCredits($("#project-credits"), project, "project");
     setText("#detail-role", project.role);
     setText("#detail-format", project.format);
-    setText("#detail-release", project.releaseNote);
     for (const [selector, value] of [["#project-trailer", project.trailerUrl], ["#project-watch", project.watchUrl], ["#project-updates", project.updatesUrl]]) {
       const url = webURL(value);
       $(selector).hidden = !url;

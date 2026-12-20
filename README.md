@@ -109,7 +109,7 @@ The site filenames below are relative to `public/`; `PHOTO-CREDITS-AUDIT.md` rem
 
 Set `project.youtubeTrailerId` to the YouTube video ID for the embedded trailer, `project.watchUrl` to the season playlist, and `project.trailerUrl` to the Instagram trailer. Keep the fallback links in `index.html` in sync.
 
-The project shows `project.availabilityNote` until `project.outNowAt`, then switches to `project.status`. Include the UTC offset in the timestamp so visitors worldwide see the change at the same instant. The release date in the series details comes from `project.releaseNote` independently.
+Edit the release date only in `project.outNowAt` in `site-config.js`. Include the UTC offset in the timestamp. The homepage card, accessible label, and series dialog all use the same release time and display the date in US Eastern time. At release, the status changes to `project.status`. Without JavaScript, the card shows the series format and location.
 
 ## Verification
 
