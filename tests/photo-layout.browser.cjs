@@ -146,12 +146,14 @@ function assertTwoColumnRows(state, unpaired = 0) {
       await page.close();
     }
 
-    // Noon in New York is 17:00 in Lagos on September 23, 2026.
+    // Noon in New York is 18:00 in Lagos on December 23, 2026.
+    const dec20 = new Date("2026-12-20T17:00:00Z");
+    const cutoff = new Date("2026-12-23T17:00:00Z");
     for (const [timezoneId, width] of [["America/New_York", 1440], ["Africa/Lagos", 320]]) {
       const page = await browser.newPage({ timezoneId, viewport: { width, height: 950 } });
       await page.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
-      await page.clock.install({ time: new Date("2026-09-23T15:59:00Z") });
-      await page.clock.pauseAt(new Date("2026-09-23T15:59:59.999Z"));
+      await page.clock.install({ time: new Date("2026-12-20T16:59:00Z") });
+      await page.clock.pauseAt(dec20);
       await page.goto(origin + "/?project=boys-like-us-season-2#screen");
       async function assertStatus(status) {
         for (const id of ["project-status", "gallery-eyebrow", "detail-status"]) {
@@ -160,8 +162,10 @@ function assertTwoColumnRows(state, unpaired = 0) {
         assert((await page.locator("#project-card").getAttribute("aria-label")).includes(status));
         assert.equal(await page.locator("#detail-release").textContent(), "December 23, 2026");
       }
-      await assertStatus("Available from Dec 23rd, 2026");
+      await assertStatus("Available on Dec 23 2026");
       assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      await page.clock.fastForward(cutoff - dec20 - 1);
+      await assertStatus("Available on Dec 23 2026");
       await page.clock.fastForward(1);
       await assertStatus("Out now");
       await page.reload();
