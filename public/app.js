@@ -382,7 +382,7 @@
     } else if (!song && musicDialog.open) musicDialog.close();
   }
   // ---- The scrolling story, photo collections, and project gallery. ----
-  const { shuffledPhotoRows, twoColumnPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd } = window.JIAJIE_PHOTO_LAYOUT;
+  const { shuffledPhotoRows, twoColumnPhotoRows, photoRowPlacements, photoRowEnds, photoBatchEnd } = window.JIAJIE_PHOTO_LAYOUT;
 
   const galleryDialog = $("#gallery-dialog");
   const project = config.project || {};
@@ -408,7 +408,12 @@
 
   function photoGridLayout(desktopRows) {
     const rows = twoColumnPhotoGrid.matches ? twoColumnPhotoRows(desktopRows.flat()) : desktopRows;
-    return { photos: rows.flat(), spans: photoRowSpans(rows), rowEnds: photoRowEnds(rows) };
+    return { photos: rows.flat(), placements: photoRowPlacements(rows), rowEnds: photoRowEnds(rows) };
+  }
+
+  function placePhotoCard(card, { start, span }) {
+    card.style.setProperty("--photo-columns", span);
+    if (start) card.style.setProperty("--photo-start", start);
   }
 
   function element(tag, className, text) {
@@ -701,7 +706,7 @@
   function makeCultureCard(photo, index) {
     const title = photo.title || `Photograph ${index + 1}`;
     const figure = element("figure", `culture-card${photo.wide ? " culture-card-wide" : ""}`);
-    figure.style.setProperty("--photo-columns", cultureLayout.spans[index]);
+    placePhotoCard(figure, cultureLayout.placements[index]);
     const link = outgoingLink(imageURL(photo.src), undefined, "culture-open");
     link.setAttribute("aria-haspopup", "dialog");
     link.setAttribute("aria-controls", "gallery-dialog");
@@ -750,7 +755,7 @@
 
   function makePostcard(photo, index) {
     const figure = element("figure", `postcard${photo.wide ? " postcard-wide" : ""}${photo.square ? " postcard-square" : ""}${photo.originalFraming ? " postcard-original" : ""}`);
-    figure.style.setProperty("--photo-columns", travelLayout.spans[index]);
+    placePhotoCard(figure, travelLayout.placements[index]);
     const link = outgoingLink(imageURL(photo.src), undefined, "postcard-open");
     link.setAttribute("aria-haspopup", "dialog");
     link.setAttribute("aria-controls", "gallery-dialog");

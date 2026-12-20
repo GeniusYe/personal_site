@@ -24,7 +24,7 @@ const server = http.createServer(async (request, response) => {
 async function inspect(page, selector) {
   return page.locator(selector).evaluateAll(cards => {
     const grid = cards[0]?.parentElement;
-    const gridWidth = grid?.getBoundingClientRect().width;
+    const gridRect = grid?.getBoundingClientRect();
     const gap = grid ? parseFloat(getComputedStyle(grid).columnGap) : 0;
     const rows = [];
     for (const card of cards) {
@@ -32,16 +32,20 @@ async function inspect(page, selector) {
       let row = rows.find(row => Math.abs(row.top - rect.top) < 1);
       if (!row) { row = { top: rect.top, cards: [], span: 0 }; rows.push(row); }
       const wide = card.matches(".postcard-wide,.culture-card-wide");
-      row.span += Number(getComputedStyle(card).gridColumnStart.replace("span ", ""));
-      row.cards.push({ wide, width: rect.width, left: rect.left });
+      const style = getComputedStyle(card);
+      const span = [style.gridColumnStart, style.gridColumnEnd].find(value => value.startsWith("span "));
+      row.span += Number(span?.slice(5));
+      row.cards.push({ wide, width: rect.width, left: rect.left - gridRect.left });
     }
-    return { rows, gridWidth, gap, count: cards.length, unique: new Set(cards.map(card => card.querySelector("img").getAttribute("src"))).size, overflow: document.documentElement.scrollWidth > innerWidth };
+    return { rows, gridWidth: gridRect?.width, gap, count: cards.length, unique: new Set(cards.map(card => card.querySelector("img").getAttribute("src"))).size, overflow: document.documentElement.scrollWidth > innerWidth };
   });
 }
 
 function assertDesktopRows(state) {
+  const columnWidth = (state.gridWidth - 2 * state.gap) / 3;
   for (const row of state.rows) {
-    assert.equal(row.span, 6, "every visible desktop row fills six tracks");
+    const pair = row.cards.length === 2 && row.cards.every(card => !card.wide);
+    assert.equal(row.span, pair ? 4 : 6);
     for (let i = 1; i < row.cards.length; i++) {
       assert(row.cards[i].left >= row.cards[i - 1].left + row.cards[i - 1].width + state.gap - 1);
     }
@@ -50,8 +54,13 @@ function assertDesktopRows(state) {
       const wide = row.cards.find(card => card.wide);
       const allocation = (state.gridWidth - state.gap) * 2 / 3 + state.gap / 3;
       assert(Math.abs(wide.width - allocation * 0.9) < 1, "wide cards retain their smaller sizing");
-    } else if (row.cards.length === 2) {
-      for (const card of row.cards) assert(Math.abs(card.width - (state.gridWidth - state.gap) / 2) < 1, "two singles each fill half the row");
+    } else {
+      assert.equal(row.cards.length, pair ? 2 : 3);
+      row.cards.forEach((card, i) => {
+        assert(Math.abs(card.width - columnWidth) < 1, "portraits keep their three-column width");
+        const expectedLeft = (i + (pair ? 0.5 : 0)) * (columnWidth + state.gap);
+        assert(Math.abs(card.left - expectedLeft) < 1, "portraits are centered with the normal gap");
+      });
     }
   }
 }
@@ -201,7 +210,7 @@ function assertTwoColumnRows(state, unpaired = 0) {
         assert(await details.isHidden());
       }
       assert.deepEqual(errors, []);
-      console.log(`PASS ${width}px: both shows and their credits, full rows, all batches, 32 unique postcards, viewer order and wraparound`);
+      console.log(`PASS ${width}px: both shows and their credits, photo layout, all batches, 32 unique postcards, viewer order and wraparound`);
       await page.close();
     }
 
@@ -285,6 +294,7 @@ function assertTwoColumnRows(state, unpaired = 0) {
     await resizePage.setViewportSize({ width: 950, height: 950 });
     await resizePage.waitForFunction(() => document.querySelector(".culture-card-wide").style.getPropertyValue("--photo-columns") === "4");
     assert.deepEqual(await hrefs(cultureLinks), desktopCulture);
+    assertDesktopRows(await inspect(resizePage, ".culture-card"));
     assertDesktopRows(await inspect(resizePage, ".postcard"));
     await resizePage.close();
     console.log("PASS resizing preserves loaded postcards, the open photo, viewer order and focus");

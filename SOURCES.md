@@ -92,7 +92,7 @@ The new captions credit @lola_photo_art for Santiago, @nkandayatu for the Marrak
 
 The owner directly supplied `C:\Users\JiaJie Ye\OneDrive\2024\Photoshoot\0524 at Shanghai\selected\DSC02858.JPG` and identified the location as Shanghai. Its original bytes are preserved at `assets/postcards/shanghai.jpg`. EXIF `DateTimeOriginal` records May 24, 2024 at 11:00:26 with offset +08:00, supporting the displayed date May 2024. The stored image is 6000 × 4000 with EXIF orientation 8; configuration and HTML use the upright display dimensions, 4000 × 6000. No photographer credit was supplied.
 
-The postcard and clothing configurations and static HTML fallbacks retain editorial/source order. At the owner's request, both live collections shuffle once per page load, with each photo viewer following its displayed collection. Clothing photos are grouped into complete three-column desktop rows before shuffling: each wide photograph is paired with a single-column photograph, and the remaining single-column photographs form rows of three. Incomplete rows remain at the end. Mobile retains its two-column layout and the same photo order. Other photo collections retain their existing order.
+The postcard and clothing configurations and static HTML fallbacks retain editorial order. Both live galleries shuffle once per page load, and each viewer follows the displayed order. On desktop, pairs of single-column photos sit in the center of the row at the same size as photos in a row of three. On mobile, portraits fill the two columns and landscapes span both.
 
 ## Owner-supplied Egypt clothing photograph
 

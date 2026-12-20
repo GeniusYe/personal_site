@@ -78,7 +78,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
 .culture-heading h3 { font: 28px/1.12 var(--serif); letter-spacing: -.8px; margin: 0; }
 .culture-heading > p { max-width: 285px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .culture-grid { --culture-column-gap: 20px; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 28px var(--culture-column-gap); }
-.culture-card { margin: 0; min-width: 0; grid-column: span var(--photo-columns,2); }
+.culture-card { margin: 0; min-width: 0; grid-column: var(--photo-start,auto) / span var(--photo-columns,2); }
 .culture-card-wide { grid-column: span var(--photo-columns,4); width: 90%; justify-self: center; padding-inline: calc(var(--culture-column-gap) / 2); }
 .culture-open { display: block; }
 .culture-image { display: block; aspect-ratio: 3 / 4; border-radius: 13px; background: #e0e4d7; border: 1px solid #d7ddcd; transition: border-color .2s, box-shadow .2s; }
@@ -98,7 +98,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
 .postcards-heading h3 { font: 28px var(--serif); margin: 0; letter-spacing: -.8px; }
 .postcards-heading > span { font-size: 10px; color: var(--muted); }
 .postcards-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); column-gap: 20px; row-gap: 28px; }
-.postcard { margin: 0; min-width: 0; grid-column: span var(--photo-columns,2); }
+.postcard { margin: 0; min-width: 0; grid-column: var(--photo-start,auto) / span var(--photo-columns,2); }
 .postcard-wide { grid-column: span var(--photo-columns,4); width: 90%; justify-self: center; align-self: start; }
 .postcard-open { display: block; }
 .postcard-image { display: block; aspect-ratio: .79; border-radius: 13px; background: #e0e4d7; border: 1px solid #e2e1d6; }
