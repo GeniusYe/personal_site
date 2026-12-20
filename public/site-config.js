@@ -23,7 +23,7 @@ window.JIAJIE_SITE = {
       "artist": "JiaJie",
       "year": "2026",
       "duration": "3:14",
-      "eyebrow": "Featured single",
+      "eyebrow": "My rendering of",
       "description": "My rendition of Nigeria’s former national anthem.",
       "credits": [
         {
