@@ -134,6 +134,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
 .gallery-mini-icon { font-size: 18px; line-height: 1; }
 .project-card-copy { display: flex; flex-direction: column; padding: 29px 27px 25px; min-width: 0; }
 .project-format { font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: #e4ddbe; }
+.project-format, .gallery-dialog.is-project #gallery-eyebrow { text-wrap: balance; }
 .project-card-title { font: 49px/.99 var(--serif); letter-spacing: -1.8px; margin-top: 24px; }
 .project-season { color: #d8cd9f; font: italic 26px var(--serif); margin-top: 8px; }
 .project-tagline { font-size: 12px; color: #d2dacb; line-height: 1.8; margin: 23px 0 20px; max-width: 200px; }
@@ -209,7 +210,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 118px; }
 .gallery-image-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 17px; font-size: 10px; color: #758067; }
 .gallery-image-actions a { text-decoration: underline; text-underline-offset: 3px; }
 .project-details { border-top: 1px solid var(--line); margin-top: 25px; padding-top: 25px; }
-.project-details-intro { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.project-details-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px; }
 .project-details-intro h3 { font: 28px var(--serif); margin: 6px 0 0; letter-spacing: -.65px; }
 .project-details-intro .eyebrow { font-size: 8px; color: #758067; }
 .detail-status { font-size: 9px; border: 1px solid #cdd6bd; border-radius: 25px; padding: 6px 11px; background: #edf1e4; white-space: nowrap; }
