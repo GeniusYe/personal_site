@@ -935,6 +935,7 @@ window.JIAJIE_SITE = {
     "description": "A Nigerian series following four friends through love, friendship, ambition, and the pressures of everyday life.",
     "personalNote": "A new chapter, on screen and behind the scenes. I’m part of Boys Like Us Season 2 as an executive producer and actor.",
     "releaseNote": "December 23, 2026",
+    "youtubeTrailerId": "-yGda60pDgk",
     "trailerUrl": "https://www.instagram.com/p/Dg-TQKWt_uA/",
     "watchUrl": "https://www.youtube.com/playlist?list=PLHIxE_LvN0gA",
     "updatesUrl": "https://www.instagram.com/boyslikeustheseries/",

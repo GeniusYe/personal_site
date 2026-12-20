@@ -7,7 +7,7 @@ A static, two-page personal website. No framework, package install, backend, or 
 - Eighteen Instagram-derived photos now use exact matches from the owner's 2022–2026 photo library: fourteen postcards, the Lagos Agbada portrait, and three Chicago portraits. The postcard cards show their full original framing, and landscape originals use the wide layout. Seventeen source files are copied byte for byte; Amsterdam has a lighter JPEG copy with its full 9504 × 6336 dimensions. The Hawaii original is still awaiting its folder location. Original filenames and hashes are recorded in `docs/photo-originals.json` and `SOURCES.md`.
 - The outbound “my website” card has been removed. This is the main website.
 - Music and Boys Like Us Season 2 sit together in the welcome section, side by side on desktop and stacked on mobile.
-- The Boys Like Us Season 2 card opens the official YouTube playlist with autoplay off. “Behind the scenes” switches to the three production photographs, Season 2 poster, four behind-the-scenes photographs, and one video. Switching views or closing the dialog stops playback. The direct YouTube and Instagram trailer links also work without JavaScript.
+- The Boys Like Us Season 2 card opens the official trailer with autoplay off. “YouTube playlist” opens the full season playlist in a new tab. “Behind the scenes” shows the three production photographs, Season 2 poster, four behind-the-scenes photographs, and one video. Switching views or closing the dialog stops playback. The playlist and both trailer links also work without JavaScript.
 - The story timeline, travel map, progressively loaded travel gallery, music player, and contact links remain.
 - “Dressed for the journey.” appears directly above the postcards with garment names, places, and the owner-approved captions about cultural significance, preserving all nine photographs from the original “Call me cultural connoisseur” section and adding the Mexico City Charro Suit portrait from the postcards. The landscape Sarong, Charro Suit, and Galabeya photographs span two columns; all photographs open in the shared viewer and have local HTML fallbacks.
 - Top navigation links to Home, My story, The world, Dressed for the journey, Postcards, and NSFW, with the current section highlighted while scrolling.
@@ -107,7 +107,7 @@ The site filenames below are relative to `public/`; `PHOTO-CREDITS-AUDIT.md` rem
 
 “Arise O’ Compatriots” links directly to its verified Spotify, Apple Music, YouTube, and YouTube Music pages. For future releases, blank URLs on platforms with search support remain labeled as search links.
 
-Set `project.watchUrl` to the public YouTube playlist URL to enable the embedded player on `www.youtube-nocookie.com`. Other web URLs remain direct links. Set `project.trailerUrl` to the trailer link and keep the fallback links in `index.html` in sync.
+Set `project.youtubeTrailerId` to the YouTube video ID for the embedded trailer, `project.watchUrl` to the season playlist, and `project.trailerUrl` to the Instagram trailer. Keep the fallback links in `index.html` in sync.
 
 ## Verification
 

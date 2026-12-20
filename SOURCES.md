@@ -28,7 +28,7 @@ The owner also supplied four behind-the-scenes photographs and one production vi
 
 The Boys Like Us project credits and Instagram update link were supplied directly by the owner: created by [@carmseea](https://www.instagram.com/carmseea/), directed by [@bobothedirector](https://www.instagram.com/bobothedirector/), produced by [@preshyharry1](https://www.instagram.com/preshyharry1/), and the series account [@boyslikeustheseries](https://www.instagram.com/boyslikeustheseries/). The personal note reflects the owner's existing executive producer and actor roles for Season 2.
 
-The owner confirmed December 23, 2026 as the release date for Boys Like Us Season 2 and supplied the [Instagram trailer](https://www.instagram.com/p/Dg-TQKWt_uA/). CARMSEE TV hosts the [official Season 2 playlist](https://www.youtube.com/playlist?list=PLHIxE_LvN0gA).
+The owner confirmed December 23, 2026 as the release date for Boys Like Us Season 2 and supplied the [Instagram trailer](https://www.instagram.com/p/Dg-TQKWt_uA/). CARMSEE TV hosts the [official trailer](https://www.youtube.com/watch?v=-yGda60pDgk) and [Season 2 playlist](https://www.youtube.com/playlist?list=PLHIxE_LvN0gA).
 
 The content-warning page is new copy; the gallery introduction is a light rewrite of the owner's expressed idea of learning to love his own body. The old page's mock menu/pricing copy is not reproduced.
 
