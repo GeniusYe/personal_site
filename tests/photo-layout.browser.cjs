@@ -100,21 +100,30 @@ function assertTwoColumnRows(state, unpaired = 0) {
       // Intercept the player request so the test exercises the site's frame policy offline.
       const player = page.locator("#project-player iframe");
       assert.equal(await player.count(), 0);
-      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/videoseries?*");
+      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/*");
       await page.locator("#project-card").click();
       const embedURL = new URL((await request).url());
-      const watchURL = new URL(await page.locator("#project-watch").getAttribute("href"));
-      assert.equal(embedURL.searchParams.get("list"), watchURL.searchParams.get("list"));
+      assert.equal(embedURL.pathname, "/embed/-yGda60pDgk");
+      assert(!embedURL.searchParams.has("list"));
       assert.notEqual(embedURL.searchParams.get("autoplay"), "1");
+      const controls = page.locator("#project-switch");
+      assert.deepEqual(await controls.locator(":scope > *").evaluateAll(items => items.map(item => item.id)),
+        ["show-trailer", "project-watch", "show-gallery"]);
+      const playlist = controls.getByRole("link", { name: /YouTube playlist/ });
+      assert.equal(await playlist.getAttribute("href"), "https://www.youtube.com/playlist?list=PLHIxE_LvN0gA");
+      assert.equal(await playlist.getAttribute("target"), "_blank");
+      assert.equal(await playlist.getAttribute("aria-pressed"), null);
+      assert(await controls.evaluate(group => group.scrollWidth <= group.clientWidth));
       // Measure the iframe viewport independently of the dialog's opening animation.
       assert(await player.evaluate(frame => frame.clientWidth >= 200 && frame.clientHeight >= 200));
       assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
       assert(await page.locator("#gallery-media").isHidden());
       await page.locator("#show-gallery").click();
       assert.equal(await player.count(), 0);
+      assert(await playlist.isVisible());
       await page.keyboard.press("ArrowLeft");
       assert(await page.locator("#gallery-video").isVisible());
-      await page.locator("#show-playlist").click();
+      await page.locator("#show-trailer").click();
       assert.equal(await page.locator("#gallery-video").getAttribute("src"), null);
       assert.equal(await player.count(), 1);
       await page.keyboard.press("Escape");
