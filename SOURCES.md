@@ -102,6 +102,10 @@ The garment is labeled **Galabeya**, with **جلابية** inline in the caption
 
 The owner subsequently approved this wider context: “The Galabeya (جلابية in Arabic) is a long, loose robe worn in Egypt and beyond, among the diverse robe traditions across Africa and the Middle East, where names and styles vary by region.” [Khalifa House Museum](https://www.sslh.info/en/posts/the-jibba) documents a Sudanese jalabiya variant; [Paul Thissen’s UC Berkeley fieldwork in Chad](https://escholarship.org/uc/item/4mp5j8qg), printed page 57, records a Chadian host wearing a jalabiya in N’Djamena. The Zay Initiative record above documents related regional robe terms and differences. [Powerhouse Museum’s Nigerian robe record](https://collection.powerhouse.com.au/object/198484) provides context for West African boubou/agbada traditions, which the caption does not equate with the galabeya.
 
+## Guinean grand boubou photographed in Belgium
+
+The owner supplied the portrait and caption for “Dressed for the journey.” The garment is Guinean and the photograph was taken in Belgium. The original 2048 × 3072 JPEG is preserved at `assets/culture/grand-boubou-belgium.jpg`.
+
 ## Owner-supplied Bali, bath and Dubai media
 
 The owner supplied four Bali photographs, a Bali pool video, a bath photograph, and a Dubai beach portrait. The Dubai image also arrived as a clipboard attachment with identical bytes; it is included once in Postcards. The remaining media are in the separate NSFW collection, loaded only after viewing consent.

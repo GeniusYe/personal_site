@@ -84,9 +84,10 @@ function assertTwoColumnRows(state, unpaired = 0) {
       for (let reload = 0; reload < (width === 1440 ? 5 : 1); reload++) {
         await page.goto(origin);
         const culture = await inspect(page, ".culture-card");
-        assert.equal(culture.count, 12);
+        assert.equal(culture.count, 13);
+        assert.equal(culture.unique, culture.count);
         if (width > 700) assertDesktopRows(culture);
-        else assertTwoColumnRows(culture, 1);
+        else assertTwoColumnRows(culture);
         while (true) {
           const state = await inspect(page, ".postcard");
           assert.equal(state.count, state.unique);
@@ -270,7 +271,7 @@ function assertTwoColumnRows(state, unpaired = 0) {
     await cultureLinks.first().evaluate(link => link.click());
     await resizePage.setViewportSize({ width: 390, height: 950 });
     await resizePage.waitForFunction(() => document.querySelector(".culture-card-wide").style.getPropertyValue("--photo-columns") === "6");
-    assertTwoColumnRows(await inspect(resizePage, ".culture-card"), 1);
+    assertTwoColumnRows(await inspect(resizePage, ".culture-card"));
     assertTwoColumnRows(await inspect(resizePage, ".postcard"));
     const resizedPostcards = await hrefs(postcardLinks);
     assert(desktopPostcards.every(href => resizedPostcards.includes(href)), "resize keeps every loaded postcard");
