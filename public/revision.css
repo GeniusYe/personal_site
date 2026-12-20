@@ -25,8 +25,6 @@
 .project-card-featured .project-photo-tag { left: 10px; bottom: 10px; font-size: 8px; padding: 5px 9px; gap: 4px; }
 .project-card-featured .gallery-mini-icon { font-size: 14px; }
 .project-card-featured .project-card-copy { display: flex; flex: 1; padding: 17px 20px 16px; }
-.project-card-featured .project-format { font-size: 8px; }
-.project-card-featured .upcoming-pill { border: 0; border-radius: 0; padding: 0; font-size: 7px; letter-spacing: 1.4px; }
 .project-card-featured .project-card-title { font-size: 30px; line-height: 1.1; letter-spacing: -.8px; margin-top: 10px; }
 .project-card-featured .project-season { font-size: 19px; margin: 2px 0 20px; }
 .project-card-featured .project-discover { margin-top: auto; font-size: 9px; padding-top: 12px; gap: 8px; }

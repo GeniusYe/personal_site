@@ -541,7 +541,7 @@
     galleryDialog.classList.toggle("is-map", mode === "map");
     galleryDialog.classList.toggle("is-culture", mode === "culture");
     const headings = {
-      project: ["Behind the scenes", project.title, [project.season, project.format, project.location].filter(Boolean).join(" · ")],
+      project: [project.status, [project.title, project.season].filter(Boolean).join(" "), [project.format, project.location].filter(Boolean).join(" · ")],
       map: ["The places so far", travel.map?.title, [
         travel.asOf && `As of ${travel.asOf}`,
         [travel.count, travel.unit].filter(Boolean).join(" "),
@@ -556,6 +556,7 @@
     setText("#gallery-subtitle", subtitle);
     $("#gallery-subtitle").hidden = !subtitle;
     $("#project-details").hidden = mode !== "project";
+    $("#project-viewing").hidden = mode !== "project";
     const thumbnails = $("#gallery-thumbnails");
     thumbnails.replaceChildren();
     thumbnails.hidden = mode !== "project";
@@ -847,7 +848,7 @@
     $("#project-cover").width = Number(cover.width) || 1429;
     $("#project-cover").height = Number(cover.height) || 1056;
     projectCard.href = imageURL(cover.src);
-    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}: details, ${mediaCount}, and behind the scenes`);
+    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${project.status}: trailer, series details, and ${mediaCount}`);
     projectCard.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (openGallery(projectPhotos, 0, "project", projectCard)) event.preventDefault();
@@ -855,7 +856,7 @@
     setText("#project-photo-count", mediaCount);
     setText("#project-card-title", project.title);
     setText("#project-season", project.season);
-    setText("#project-status", `${project.status || "Upcoming"} series`);
+    setText("#project-status", project.status);
     setText("#project-format", [project.format, project.location].filter(Boolean).join(" · "));
     setText("#project-tagline", project.tagline);
     setText("#project-role", project.role);
