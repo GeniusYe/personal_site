@@ -161,6 +161,8 @@ function assertTwoColumnRows(state, unpaired = 0) {
         }
         assert((await page.locator("#project-card").getAttribute("aria-label")).includes(status));
         assert.equal(await page.locator("#detail-release").textContent(), "December 23, 2026");
+        assert(await page.locator("#show-trailer").isVisible());
+        assert(await page.locator("#project-player iframe").isVisible());
       }
       await assertStatus("Available on Dec 23 2026");
       assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
