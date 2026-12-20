@@ -1047,6 +1047,38 @@ window.JIAJIE_SITE = {
       }
     ]
   },
+  "podcast": {
+    "id": "the-baddie-uncle-show",
+    "title": "The Baddie Uncle Show",
+    "host": "CJ Bomberr",
+    "role": "Executive producer",
+    "creditName": "The Genius Ye",
+    "producer": "Chijioke Okoli",
+    "format": "Video podcast",
+    "location": "Lagos, Nigeria",
+    "description": "Difficult conversations. Tough questions. Laughter. Tears.\nOne goal: To create a safe space where humans, regardless of who they are, can have meaningful conversations that inspire understanding, Change narratives and make a positive impact.\n\nThis is beyond a podcast. Beyond a show. It is about people, stories, connection and change.",
+    "artwork": "assets/movie/baddie-uncle-show-flyer.jpg",
+    "flyerUrl": "https://www.instagram.com/p/Dgx7opUolmD/",
+    "instagramUrl": "https://www.instagram.com/thebaddieuncleshowwithcjbomber/",
+    "channelUrl": "https://www.youtube.com/@TheBaddieUncleShowwithCJBomber",
+    "videos": [
+      {
+        "title": "Show preview",
+        "subtitle": "1:33",
+        "url": "https://www.youtube.com/watch?v=uEBY3LbNOco"
+      },
+      {
+        "title": "I Am Not a Boy",
+        "subtitle": "with Precious Gift",
+        "url": "https://www.youtube.com/watch?v=1aUfUZ-28sQ"
+      },
+      {
+        "title": "Japa Blues or Queer Exile",
+        "subtitle": "with Henry",
+        "url": "https://www.youtube.com/watch?v=5N2Y51uSgkI"
+      }
+    ]
+  },
   "contact": {
     "title": "The next chapter?",
     "subtitle": "There’s always room for a good conversation."
