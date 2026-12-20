@@ -55,11 +55,14 @@
     return rows;
   }
 
-  function photoRowSpans(rows) {
-    // Six grid tracks allow thirds, two-thirds, and halves without empty slots.
+  function photoRowPlacements(rows) {
     return rows.flatMap(row => {
+      // On the six-track desktop grid, leave one track on either side of a pair.
+      if (row.length === 2 && row.every(photo => !photo.wide)) {
+        return [{ start: 2, span: 2 }, { start: 4, span: 2 }];
+      }
       const total = row.reduce((sum, photo) => sum + (photo.wide ? 2 : 1), 0);
-      return row.map(photo => 6 * (photo.wide ? 2 : 1) / total);
+      return row.map(photo => ({ span: 6 * (photo.wide ? 2 : 1) / total }));
     });
   }
 
@@ -75,5 +78,5 @@
     return rowEnds.find(rowEnd => rowEnd >= requestedEnd) ?? total;
   }
 
-  return { shuffledPhotoRows, twoColumnPhotoRows, photoRowSpans, photoRowEnds, photoBatchEnd };
+  return { shuffledPhotoRows, twoColumnPhotoRows, photoRowPlacements, photoRowEnds, photoBatchEnd };
 });
