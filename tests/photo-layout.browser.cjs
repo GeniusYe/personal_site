@@ -97,11 +97,18 @@ function assertTwoColumnRows(state, unpaired = 0) {
           await page.locator("#load-more-photos").evaluate(button => button.click());
         }
       }
+      const shows = await inspect(page, ".show-cards .project-card");
+      assert.equal(shows.unique, 2);
+      assert.equal(shows.rows.length, width > 700 ? 1 : 2);
+      assert.equal(await page.locator("#project-card-title").textContent(), "Boys Like Us Season 2");
+      assert.equal(await page.locator("#project-role").textContent(), "Executive producer & actor");
+
       // Intercept the player request so the test exercises the site's frame policy offline.
       const player = page.locator("#project-player iframe");
       assert.equal(await player.count(), 0);
       const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/*");
       await page.locator("#project-card").click();
+      assert.equal(await page.locator("#detail-role").textContent(), await page.locator("#project-role").textContent());
       const embedURL = new URL((await request).url());
       assert.equal(embedURL.pathname, "/embed/-yGda60pDgk");
       assert(!embedURL.searchParams.has("list"));
@@ -129,6 +136,30 @@ function assertTwoColumnRows(state, unpaired = 0) {
       await page.keyboard.press("Escape");
       await player.waitFor({ state: "detached" });
 
+      // The second show has its own credits and external interviews, separate from the series player.
+      const podcast = page.locator("#podcast-card");
+      const details = page.locator("#podcast-dialog");
+      assert.equal(await podcast.locator(".project-role").textContent(), "Executive producer");
+      await podcast.locator("img").evaluate(img => img.decode());
+      await podcast.click();
+      assert.equal(new URL(page.url()).searchParams.get("project"), "the-baddie-uncle-show");
+      assert(await details.isVisible());
+      assert(await details.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      assert.equal(await page.locator("#podcast-title").textContent(), await podcast.locator(".project-card-title").textContent());
+      assert.equal(await page.locator("#podcast-role").textContent(), await podcast.locator(".project-role").textContent());
+      assert.equal(await page.locator("#podcast-credit").textContent(), "The Genius Ye");
+      assert.equal(await page.locator("#podcast-flyer").getAttribute("href"), "https://www.instagram.com/p/Dgx7opUolmD/");
+      await page.locator("#podcast-flyer img").evaluate(img => img.decode());
+      const episodeLinks = page.locator("#podcast-videos a");
+      const videos = await page.evaluate(() => window.JIAJIE_SITE.podcast.videos);
+      assert.equal(videos[0].title, "Show preview");
+      assert.equal(new Set(videos.map(video => new URL(video.url).searchParams.get("v"))).size, videos.length);
+      assert.deepEqual(await episodeLinks.evaluateAll(links => links.map(link => link.href)), videos.map(video => video.url));
+      assert(await details.locator("a").evaluateAll(links => links.every(link => link.target === "_blank" && link.protocol === "https:")));
+      assert.equal(await player.count(), 0);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => document.activeElement.id === "podcast-card" && !new URL(location.href).searchParams.has("project"));
+
       // Keyboard navigation and wraparound must follow the visible card order.
       const titles = await page.locator(".postcard-caption strong").allTextContents();
       await page.locator(".postcard-open").first().evaluate(link => link.click());
@@ -141,8 +172,35 @@ function assertTwoColumnRows(state, unpaired = 0) {
       assert.equal(await page.locator("#gallery-photo-title").textContent(), titles[0]);
       await page.keyboard.press("Escape");
       assert.equal(await page.locator("#gallery-dialog").isVisible(), false);
+      if (width === 1440 || width === 320) {
+        // Exercise a preview plus ten interviews without adding unreleased episodes to the site.
+        const season = Array.from({ length: 10 }, (_, i) => ({
+          title: `Episode ${i + 1} with a title long enough to wrap on a phone`,
+          subtitle: `with Guest ${i + 1}`,
+          url: `https://www.youtube.com/watch?v=testEpisode${i + 1}`
+        }));
+        const config = await fs.readFile(path.join(publicDir, "site-config.js"), "utf8");
+        await page.route("**/site-config.js*", route => route.fulfill({
+          contentType: "text/javascript",
+          body: config + "\nwindow.JIAJIE_SITE.podcast.videos = " + JSON.stringify([videos[0], ...season]) + ";"
+        }));
+        await page.goto(origin + "/?project=the-baddie-uncle-show#screen");
+        assert(await details.isVisible());
+        assert(await page.locator("#gallery-dialog").isHidden());
+        assert.equal(await episodeLinks.count(), 11);
+        assert.equal(await episodeLinks.last().getAttribute("href"), season.at(-1).url);
+        await episodeLinks.last().scrollIntoViewIfNeeded();
+        assert(await details.evaluate(dialog => {
+          const last = dialog.querySelector("#podcast-videos a:last-child").getBoundingClientRect();
+          const toolbar = dialog.querySelector(".dialog-toolbar").getBoundingClientRect();
+          return dialog.scrollWidth <= dialog.clientWidth && last.top >= toolbar.bottom &&
+            last.bottom <= dialog.getBoundingClientRect().bottom;
+        }), "episode ten fits below the sticky toolbar after scrolling");
+        await page.locator("#close-podcast").click();
+        assert(await details.isHidden());
+      }
       assert.deepEqual(errors, []);
-      console.log(`PASS ${width}px: full rows, all batches, 32 unique postcards, viewer order and wraparound`);
+      console.log(`PASS ${width}px: both shows and their credits, full rows, all batches, 32 unique postcards, viewer order and wraparound`);
       await page.close();
     }
 

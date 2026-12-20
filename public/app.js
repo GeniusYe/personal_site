@@ -386,6 +386,9 @@
 
   const galleryDialog = $("#gallery-dialog");
   const project = config.project || {};
+  const podcast = config.podcast;
+  const podcastDialog = $("#podcast-dialog");
+  const podcastCard = $("#podcast-card");
   const projectPlayer = $("#project-player");
   const hasTrailer = /^[\w-]{11}$/.test(project.youtubeTrailerId || "");
   const travel = config.travel || {};
@@ -633,7 +636,7 @@
     toast.classList.remove("visible");
     document.body.append(toast);
     unlockScroll();
-    if (galleryState.mode === "project") updateProjectURL(null);
+    if (galleryState.mode === "project" && new URL(location.href).searchParams.get("project") === project.id) updateProjectURL(null);
     galleryState.opener?.focus?.({ preventScroll: true });
   });
   backdropClose(galleryDialog);
@@ -872,7 +875,72 @@
     }
   });
 
-  // The new series feature is one cover on the page, not a wall of photographs.
+  // Read the visible credit and title from the same record as the show's dialog.
+  function renderShowCard(card, show) {
+    setText(".project-role", show.role, card);
+    setText(".show-title", show.title, card);
+    setText("#project-season", show.season, card);
+  }
+
+  function setShowLink(selector, value) {
+    const link = $(selector);
+    const url = webURL(value);
+    link.hidden = !url;
+    if (url) link.href = url;
+    return url;
+  }
+
+  function openPodcast(syncURL = true) {
+    if (!podcast || typeof podcastDialog.showModal !== "function") return false;
+    if (!podcastDialog.open) {
+      lockScroll();
+      podcastDialog.showModal();
+      podcastDialog.scrollTop = 0;
+    }
+    if (syncURL) updateProjectURL(podcast.id);
+    return true;
+  }
+  if (podcast) {
+    renderShowCard(podcastCard, podcast);
+    const byline = `with ${podcast.host}`;
+    setText(".show-meta", byline, podcastCard);
+    setImage($("#podcast-cover"), podcast.artwork, "");
+    setText("#podcast-format", [podcast.format, podcast.location].filter(Boolean).join(" · "));
+    setText("#podcast-title", podcast.title);
+    setText("#podcast-host", byline);
+    setText("#podcast-description", podcast.description);
+    setText("#podcast-role", podcast.role);
+    setText("#podcast-credit", podcast.creditName);
+    setText("#podcast-producer", podcast.producer);
+    setImage($("#podcast-flyer img"), podcast.artwork, `${podcast.title} flyer featuring ${podcast.host}`);
+    setShowLink("#podcast-flyer", podcast.flyerUrl);
+    const channel = setShowLink("#podcast-channel", podcast.channelUrl);
+    setShowLink("#podcast-instagram", podcast.instagramUrl);
+    if (channel) podcastCard.href = channel;
+    for (const video of podcast.videos || []) {
+      const url = webURL(video.url);
+      if (!url) continue;
+      const link = outgoingLink(url, "", "episode-link");
+      const label = element("span", "", video.title);
+      label.append(element("small", "", video.subtitle));
+      const arrow = element("span", "episode-arrow", "↗");
+      arrow.setAttribute("aria-hidden", "true");
+      link.append(label, arrow);
+      $("#podcast-videos").append(link);
+    }
+    podcastCard.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (openPodcast()) event.preventDefault();
+    });
+    $("#close-podcast").addEventListener("click", () => podcastDialog.close());
+    backdropClose(podcastDialog);
+    podcastDialog.addEventListener("close", () => {
+      unlockScroll();
+      if (new URL(location.href).searchParams.get("project") === podcast.id) updateProjectURL(null);
+      if (!document.querySelector("dialog[open]")) podcastCard.focus({ preventScroll: true });
+    });
+  } else podcastCard.hidden = true;
+
   const projectCard = $("#project-card");
   const videoCount = projectPhotos.filter(item => item.type === "video").length;
   const photoCount = projectPhotos.length - videoCount;
@@ -894,7 +962,7 @@
     setText("#project-status", status);
     setText("#detail-status", status);
     if (galleryState.mode === "project") setText("#gallery-eyebrow", status);
-    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${status}: trailer, YouTube playlist, series details, and ${mediaCount}`);
+    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${project.role}, ${status}: trailer, YouTube playlist, series details, and ${mediaCount}`);
     // Cap long waits to avoid overflowing the browser's timer delay.
     if (remaining > 0) releaseTimer = setTimeout(renderProjectRelease, Math.min(remaining, 86400000));
   }
@@ -916,24 +984,20 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (openGallery(projectPhotos, 0, "project", projectCard)) event.preventDefault();
     });
-    setText("#project-photo-count", mediaCount);
-    setText("#project-card-title", project.title);
-    setText("#project-season", project.season);
+    renderShowCard(projectCard, project);
     setText("#project-format", [project.format, project.location].filter(Boolean).join(" · "));
     setText("#project-tagline", project.tagline);
-    setText("#project-role", project.role);
     setText("#project-details-title", [project.title, project.season].filter(Boolean).join(" · "));
     setText("#project-description", project.description);
     setText("#project-personal-note", project.personalNote);
     renderPhotoCredits($("#project-credits"), project, "project");
     setText("#detail-role", project.role);
     setText("#detail-format", project.format);
-    for (const [selector, value] of [["#project-trailer", project.trailerUrl], ["#project-watch", project.watchUrl], ["#project-updates", project.updatesUrl]]) {
-      const url = webURL(value);
-      $(selector).hidden = !url;
-      if (url) $(selector).href = url;
-    }
-  } else $("#screen").hidden = true;
+    setShowLink("#project-trailer", project.trailerUrl);
+    setShowLink("#project-watch", project.watchUrl);
+    setShowLink("#project-updates", project.updatesUrl);
+  } else projectCard.hidden = true;
+  $("#screen").hidden = !projectPhotos.length && !podcast;
   $("#copy-project").addEventListener("click", () => {
     const base = publicShareURL();
     if (!base) { notify("Publish this page first to share its public link."); return; }
@@ -983,6 +1047,13 @@
 
   function openSharedContent() {
     const id = new URL(location.href).searchParams.get("project");
+    if (id && id === podcast?.id) {
+      if (musicDialog.open) musicDialog.close();
+      if (galleryDialog.open) galleryDialog.close();
+      openPodcast(false);
+      return;
+    }
+    if (podcastDialog.open) podcastDialog.close();
     if (id && id === project.id && projectPhotos.length) {
       if (musicDialog.open) musicDialog.close();
       if (!galleryDialog.open || galleryState.mode !== "project") openGallery(projectPhotos, 0, "project", projectCard, false);

@@ -30,6 +30,8 @@ The Boys Like Us project credits and Instagram update link were supplied directl
 
 The owner confirmed December 23, 2026 as the release date for Boys Like Us Season 2 and supplied the [Instagram trailer](https://www.instagram.com/p/Dg-TQKWt_uA/). CARMSEE TV hosts the [official trailer](https://www.youtube.com/watch?v=-yGda60pDgk) and [Season 2 playlist](https://www.youtube.com/playlist?list=PLHIxE_LvN0gA).
 
+The owner supplied [The Baddie Uncle Show’s Instagram](https://www.instagram.com/thebaddieuncleshowwithcjbomber/) and [official flyer](https://www.instagram.com/p/Dgx7opUolmD/). The flyer in `public/assets/movie/baddie-uncle-show-flyer.jpg` credits The Genius Ye as executive producer, Chijioke Okoli as producer and CJ Bomberr as host. The [show’s YouTube channel](https://www.youtube.com/@TheBaddieUncleShowwithCJBomber) hosts the [preview](https://www.youtube.com/watch?v=uEBY3LbNOco) and interviews with [Precious Gift](https://www.youtube.com/watch?v=1aUfUZ-28sQ) and [Henry](https://www.youtube.com/watch?v=5N2Y51uSgkI).
+
 The content-warning page is new copy; the gallery introduction is a light rewrite of the owner's expressed idea of learning to love his own body. The old page's mock menu/pricing copy is not reproduced.
 
 Cloudflare deployment reference:

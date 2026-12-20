@@ -6,7 +6,8 @@ A static, two-page personal website. No framework, package install, backend, or 
 
 - Eighteen Instagram-derived photos now use exact matches from the owner's 2022–2026 photo library: fourteen postcards, the Lagos Agbada portrait, and three Chicago portraits. The postcard cards show their full original framing, and landscape originals use the wide layout. Seventeen source files are copied byte for byte; Amsterdam has a lighter JPEG copy with its full 9504 × 6336 dimensions. The Hawaii original is still awaiting its folder location. Original filenames and hashes are recorded in `docs/photo-originals.json` and `SOURCES.md`.
 - The outbound “my website” card has been removed. This is the main website.
-- Music and Boys Like Us Season 2 sit together in the welcome section, side by side on desktop and stacked on mobile.
+- The welcome section places a compact music player above “A little cinema.” The two show cards display JiaJie’s role above each title and stack on mobile.
+- The Baddie Uncle Show with CJ Bomberr credits JiaJie as executive producer under the name The Genius Ye. Its dialog includes the original flyer and links to the show preview, interviews, YouTube channel and Instagram. The card opens the YouTube channel when JavaScript is disabled.
 - The Boys Like Us Season 2 card opens the official trailer with autoplay off. “YouTube playlist” opens the full season playlist in a new tab. “Behind the scenes” shows the three production photographs, Season 2 poster, four behind-the-scenes photographs, and one video. Switching views or closing the dialog stops playback. The playlist and both trailer links also work without JavaScript.
 - The story timeline, travel map, progressively loaded travel gallery, music player, and contact links remain.
 - “Dressed for the journey.” appears directly above the postcards with garment names, places, and the owner-approved captions about cultural significance, preserving all nine photographs from the original “Call me cultural connoisseur” section and adding the Mexico City Charro Suit portrait from the postcards. The landscape Sarong, Charro Suit, and Galabeya photographs span two columns; all photographs open in the shared viewer and have local HTML fallbacks.
@@ -53,7 +54,7 @@ public/assets/
   bodypositive/  Gallery photographs, Bali pool video, and its poster
   culture/       Twelve clothing photographs in “Dressed for the journey.”
   postcards/     Travel photographs named by destination
-  movie/         Boys Like Us production/BTS photographs, thumbnails, and video
+  movie/         Boys Like Us photos, thumbnails and video, plus The Baddie Uncle Show flyer
   music/         Release artwork
   profile/       Homepage portrait
   favicon.svg    Outlined 葉 site icon; no font dependency
