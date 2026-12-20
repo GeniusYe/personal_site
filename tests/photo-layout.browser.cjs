@@ -154,26 +154,49 @@ function assertTwoColumnRows(state, unpaired = 0) {
       await page.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
       await page.clock.install({ time: new Date("2026-12-20T16:59:00Z") });
       await page.clock.pauseAt(dec20);
-      await page.goto(origin + "/?project=boys-like-us-season-2#screen");
-      async function assertStatus(status) {
-        for (const id of ["project-status", "gallery-eyebrow", "detail-status"]) {
-          assert.equal(await page.locator("#" + id).textContent(), status);
-        }
-        assert((await page.locator("#project-card").getAttribute("aria-label")).includes(status));
-        assert.equal(await page.locator("#detail-release").textContent(), "December 23, 2026");
+      const card = page.locator("#project-card");
+      const dialog = page.locator("#gallery-dialog");
+      async function assertCard(status) {
+        assert.equal(await card.locator("#project-status").textContent(), status);
+        assert((await card.getAttribute("aria-label")).includes(status));
+      }
+      async function assertProject(status, date = "December 23, 2026") {
+        await assertCard(status);
+        assert(await dialog.isVisible());
+        assert.equal(await dialog.locator("#gallery-eyebrow").textContent(), status);
+        assert.equal(await dialog.locator("#detail-status").textContent(), status);
+        assert.equal(await dialog.locator("#detail-release").textContent(), date);
         assert(await page.locator("#show-trailer").isVisible());
         assert(await page.locator("#project-player iframe").isVisible());
       }
-      await assertStatus("Available on Dec 23 2026");
-      assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      // Start with the actual homepage widget, before the dialog has ever opened.
+      await page.goto(origin + "/#screen");
+      assert(await dialog.isHidden());
+      assert(await card.locator("#project-status").isVisible());
+      await assertCard("Available on Dec 23 2026");
+      await card.click();
+      await assertProject("Available on Dec 23 2026");
+      assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
       await page.clock.fastForward(cutoff - dec20 - 1);
-      await assertStatus("Available on Dec 23 2026");
+      await assertProject("Available on Dec 23 2026");
       await page.clock.fastForward(1);
-      await assertStatus("Out now");
+      await assertProject("Out now");
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await assertCard("Out now");
+      await card.click();
+      await assertProject("Out now");
       await page.reload();
-      await assertStatus("Out now");
+      await assertProject("Out now");
+
+      // A single schedule change must update both views, even across a UTC date boundary.
+      await page.evaluate(() => {
+        window.JIAJIE_SITE.project.outNowAt = "2027-07-04T23:30:00-04:00";
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await assertProject("Available on Jul 4 2027", "July 4, 2027");
       await page.close();
-      console.log(`PASS ${timezoneId}: project status at noon Eastern, in place and on reload`);
+      console.log(`PASS ${timezoneId}: homepage and dialog agree before release, at noon, on return, and after a schedule change`);
     }
 
     const resizePage = await browser.newPage({ viewport: { width: 950, height: 950 } });
