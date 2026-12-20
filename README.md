@@ -7,7 +7,7 @@ A static, two-page personal website. No framework, package install, backend, or 
 - Eighteen Instagram-derived photos now use exact matches from the owner's 2022–2026 photo library: fourteen postcards, the Lagos Agbada portrait, and three Chicago portraits. The postcard cards show their full original framing, and landscape originals use the wide layout. Seventeen source files are copied byte for byte; Amsterdam has a lighter JPEG copy with its full 9504 × 6336 dimensions. The Hawaii original is still awaiting its folder location. Original filenames and hashes are recorded in `docs/photo-originals.json` and `SOURCES.md`.
 - The outbound “my website” card has been removed. This is the main website.
 - Music and Boys Like Us Season 2 sit together in the welcome section, side by side on desktop and stacked on mobile.
-- The film still opens a dialog with project details, linked creator/director/producer credits, and the show's Instagram account. The gallery includes the three supplied production photographs, the Season 2 landscape poster, four behind-the-scenes photographs, and one behind-the-scenes video. The third original group portrait is labeled “Crew,” following the owner's correction.
+- The Boys Like Us Season 2 card opens the official YouTube playlist with autoplay off. “Behind the scenes” switches to the three production photographs, Season 2 poster, four behind-the-scenes photographs, and one video. Switching views or closing the dialog stops playback. The direct YouTube and Instagram trailer links also work without JavaScript.
 - The story timeline, travel map, progressively loaded travel gallery, music player, and contact links remain.
 - “Dressed for the journey.” appears directly above the postcards with garment names, places, and the owner-approved captions about cultural significance, preserving all nine photographs from the original “Call me cultural connoisseur” section and adding the Mexico City Charro Suit portrait from the postcards. The landscape Sarong, Charro Suit, and Galabeya photographs span two columns; all photographs open in the shared viewer and have local HTML fallbacks.
 - Top navigation links to Home, My story, The world, Dressed for the journey, Postcards, and NSFW, with the current section highlighted while scrolling.
@@ -40,7 +40,7 @@ For a local preview, run from the repository root (the globe needs an HTTP serve
 python -m http.server 8080 --directory public
 ```
 
-Then open `http://localhost:8080/`. Keep the files and folders together. All photographs, music artwork, globe data, the MapLibre renderer, scripts, styles, and icons are bundled locally. Both pages, their photo galleries, and the interactive travel globe work without third-party requests. SoundCloud playback and outbound links require internet access. The travel globe opens in 3D with drag and keyboard rotation, zoom buttons, and shortcuts for The Americas, Europe & Africa, and Asia. It uses a snapshot of the owner's public BeenEverywhere places and simplified Natural Earth country boundaries. If JavaScript, WebGL, or globe data is unavailable, a text link opens the BeenEverywhere profile.
+Then open `http://localhost:8080/`. Keep the files and folders together. All photographs, music artwork, globe data, the MapLibre renderer, scripts, styles, and icons are bundled locally. The photo galleries and interactive globe work offline. Opening the series or music dialog loads the corresponding YouTube or SoundCloud player over the internet. The travel globe opens in 3D with drag and keyboard rotation, zoom buttons, and shortcuts for The Americas, Europe & Africa, and Asia. It uses a snapshot of the owner's public BeenEverywhere places and simplified Natural Earth country boundaries. If JavaScript, WebGL, or globe data is unavailable, a text link opens the BeenEverywhere profile.
 
 The home page sharing helper uses its current URL by default. `siteUrl` in `public/site-config.js` can optionally hold your final, absolute home URL. The body gallery has generic sharing metadata; no NSFW photograph is used as a social thumbnail.
 
@@ -105,7 +105,9 @@ The site filenames below are relative to `public/`; `PHOTO-CREDITS-AUDIT.md` rem
 - `consent.js`: the shared warning and navigation behavior.
 - `bodypositive.js`: the consent-only gallery renderer, keyboard navigation, and photo dialog.
 
-“Arise O’ Compatriots” links directly to its verified Spotify, Apple Music, YouTube, and YouTube Music pages. For future releases, blank URLs on platforms with search support remain labeled as search links. Trailer and series-watch links stay hidden until real URLs are configured.
+“Arise O’ Compatriots” links directly to its verified Spotify, Apple Music, YouTube, and YouTube Music pages. For future releases, blank URLs on platforms with search support remain labeled as search links.
+
+Set `project.watchUrl` to the public YouTube playlist URL to enable the embedded player on `www.youtube-nocookie.com`. Other web URLs remain direct links. Set `project.trailerUrl` to the trailer link and keep the fallback links in `index.html` in sync.
 
 ## Verification
 

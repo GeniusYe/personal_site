@@ -13,6 +13,10 @@ const server = http.createServer(async (request, response) => {
   if (path.relative(publicDir, file).startsWith("..")) { response.writeHead(403).end(); return; }
   try {
     const content = await fs.readFile(file);
+    if (file.endsWith(".html")) {
+      const headers = await fs.readFile(path.join(publicDir, "_headers"), "utf8");
+      response.setHeader("Content-Security-Policy", headers.match(/Content-Security-Policy: (.+)/)[1]);
+    }
     response.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream" }).end(content);
   } catch { response.writeHead(404).end(); }
 });
@@ -93,9 +97,34 @@ function assertTwoColumnRows(state, unpaired = 0) {
           await page.locator("#load-more-photos").evaluate(button => button.click());
         }
       }
+      // Intercept the player request so the test exercises the site's frame policy offline.
+      const player = page.locator("#project-player iframe");
+      assert.equal(await player.count(), 0);
+      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/videoseries?*");
+      await page.locator("#project-card").click();
+      const embedURL = new URL((await request).url());
+      const watchURL = new URL(await page.locator("#project-watch").getAttribute("href"));
+      assert.equal(embedURL.searchParams.get("list"), watchURL.searchParams.get("list"));
+      assert.notEqual(embedURL.searchParams.get("autoplay"), "1");
+      // Measure the iframe viewport independently of the dialog's opening animation.
+      assert(await player.evaluate(frame => frame.clientWidth >= 200 && frame.clientHeight >= 200));
+      assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      assert(await page.locator("#gallery-media").isHidden());
+      await page.locator("#show-gallery").click();
+      assert.equal(await player.count(), 0);
+      await page.keyboard.press("ArrowLeft");
+      assert(await page.locator("#gallery-video").isVisible());
+      await page.locator("#show-playlist").click();
+      assert.equal(await page.locator("#gallery-video").getAttribute("src"), null);
+      assert.equal(await player.count(), 1);
+      await page.keyboard.press("Escape");
+      await player.waitFor({ state: "detached" });
+
       // Keyboard navigation and wraparound must follow the visible card order.
       const titles = await page.locator(".postcard-caption strong").allTextContents();
       await page.locator(".postcard-open").first().evaluate(link => link.click());
+      assert(await page.locator("#project-switch").isHidden());
+      assert.equal(await player.count(), 0);
       for (const title of titles) {
         assert.equal(await page.locator("#gallery-photo-title").textContent(), title);
         await page.keyboard.press("ArrowRight");
