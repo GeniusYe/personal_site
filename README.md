@@ -109,6 +109,8 @@ The site filenames below are relative to `public/`; `PHOTO-CREDITS-AUDIT.md` rem
 
 Set `project.youtubeTrailerId` to the YouTube video ID for the embedded trailer, `project.watchUrl` to the season playlist, and `project.trailerUrl` to the Instagram trailer. Keep the fallback links in `index.html` in sync.
 
+The project shows `project.availabilityNote` until `project.outNowAt`, then switches to `project.status`. Include the UTC offset in the timestamp so visitors worldwide see the change at the same instant. The release date in the series details comes from `project.releaseNote` independently.
+
 ## Verification
 
 Run the dependency-free gallery layout regression tests with `node --test tests/photo-layout.test.cjs`. They cover full rows, two-photo endings, three-plus-one rebalancing, preservation of every photo, the real collections, and complete progressive-loading batches. GitHub Actions runs these checks on pushes and pull requests.

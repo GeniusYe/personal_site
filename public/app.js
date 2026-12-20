@@ -386,6 +386,7 @@
 
   const galleryDialog = $("#gallery-dialog");
   const project = config.project || {};
+  let projectStatus = project.status;
   const projectPlayer = $("#project-player");
   const hasTrailer = /^[\w-]{11}$/.test(project.youtubeTrailerId || "");
   const travel = config.travel || {};
@@ -574,7 +575,7 @@
     galleryDialog.classList.toggle("is-map", mode === "map");
     galleryDialog.classList.toggle("is-culture", mode === "culture");
     const headings = {
-      project: [project.status, [project.title, project.season].filter(Boolean).join(" "), [project.format, project.location].filter(Boolean).join(" · ")],
+      project: [projectStatus, [project.title, project.season].filter(Boolean).join(" "), [project.format, project.location].filter(Boolean).join(" · ")],
       map: ["The places so far", travel.map?.title, [
         travel.asOf && `As of ${travel.asOf}`,
         [travel.count, travel.unit].filter(Boolean).join(" "),
@@ -882,7 +883,23 @@
     $("#project-cover").width = Number(cover.width) || 1429;
     $("#project-cover").height = Number(cover.height) || 1056;
     projectCard.href = imageURL(cover.src);
-    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${project.status}: trailer, YouTube playlist, series details, and ${mediaCount}`);
+    const outNowAt = Date.parse(project.outNowAt);
+    let statusTimer;
+    function updateProjectStatus() {
+      clearTimeout(statusTimer);
+      const remaining = outNowAt - Date.now();
+      projectStatus = remaining > 0 ? project.availabilityNote : project.status;
+      setText("#project-status", projectStatus);
+      setText("#detail-status", projectStatus);
+      if (galleryState.mode === "project") setText("#gallery-eyebrow", projectStatus);
+      projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${projectStatus}: trailer, YouTube playlist, series details, and ${mediaCount}`);
+      // Cap long waits to avoid overflowing the browser's timer delay.
+      if (remaining > 0) statusTimer = setTimeout(updateProjectStatus, Math.min(remaining, 86400000));
+    }
+    updateProjectStatus();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) updateProjectStatus();
+    });
     projectCard.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (openGallery(projectPhotos, 0, "project", projectCard)) event.preventDefault();
@@ -890,13 +907,11 @@
     setText("#project-photo-count", mediaCount);
     setText("#project-card-title", project.title);
     setText("#project-season", project.season);
-    setText("#project-status", project.status);
     setText("#project-format", [project.format, project.location].filter(Boolean).join(" · "));
     setText("#project-tagline", project.tagline);
     setText("#project-role", project.role);
     setText("#project-release-note", project.releaseNote);
     setText("#project-details-title", [project.title, project.season].filter(Boolean).join(" · "));
-    setText("#detail-status", project.status);
     setText("#project-description", project.description);
     setText("#project-personal-note", project.personalNote);
     renderPhotoCredits($("#project-credits"), project, "project");

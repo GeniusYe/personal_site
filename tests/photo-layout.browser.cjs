@@ -146,6 +146,30 @@ function assertTwoColumnRows(state, unpaired = 0) {
       await page.close();
     }
 
+    // Noon in New York is 17:00 in Lagos on September 23, 2026.
+    for (const [timezoneId, width] of [["America/New_York", 1440], ["Africa/Lagos", 320]]) {
+      const page = await browser.newPage({ timezoneId, viewport: { width, height: 950 } });
+      await page.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
+      await page.clock.install({ time: new Date("2026-09-23T15:59:00Z") });
+      await page.clock.pauseAt(new Date("2026-09-23T15:59:59.999Z"));
+      await page.goto(origin + "/?project=boys-like-us-season-2#screen");
+      async function assertStatus(status) {
+        for (const id of ["project-status", "gallery-eyebrow", "detail-status"]) {
+          assert.equal(await page.locator("#" + id).textContent(), status);
+        }
+        assert((await page.locator("#project-card").getAttribute("aria-label")).includes(status));
+        assert.equal(await page.locator("#detail-release").textContent(), "December 23, 2026");
+      }
+      await assertStatus("Available from Dec 23rd, 2026");
+      assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+      await page.clock.fastForward(1);
+      await assertStatus("Out now");
+      await page.reload();
+      await assertStatus("Out now");
+      await page.close();
+      console.log(`PASS ${timezoneId}: project status at noon Eastern, in place and on reload`);
+    }
+
     const resizePage = await browser.newPage({ viewport: { width: 950, height: 950 } });
     await resizePage.route("**/*", route => route.request().url().startsWith(origin + "/") ? route.continue() : route.abort());
     await resizePage.addInitScript(() => { delete window.IntersectionObserver; });
