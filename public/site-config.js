@@ -369,7 +369,17 @@ window.JIAJIE_SITE = {
         "title": "Grand Boubou",
         "alt": "JiaJie in a navy and gold Guinean grand boubou, seated with arms outstretched on stone steps in Brussels, Belgium, at night.",
         "location": "Guinea · Photographed in Brussels, Belgium",
-        "caption": "Known in French as **le grand boubou**, this flowing, wide-sleeved robe is the most prestigious garment in West African fashion. It holds deep cultural significance across Senegal, Mali, and Guinea."
+        "caption": "Known in French as **le grand boubou**, this flowing, wide-sleeved robe is the most prestigious garment in West African fashion. It holds deep cultural significance across Senegal, Mali, and Guinea.",
+        "credits": [
+          {
+            "role": "Clothing",
+            "name": "@Ibou Fashion Guinee",
+            "url": "https://www.facebook.com/profile.php?id=61571554326536"
+          }
+        ],
+        "creditSources": [
+          "https://www.facebook.com/profile.php?id=61571554326536"
+        ]
       }
     ]
   },
