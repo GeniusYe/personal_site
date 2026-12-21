@@ -9,9 +9,10 @@ window.JIAJIE_SITE = {
     "name": "JiaJie",
     "handle": "everything.jiajie",
     "roles": "Engineer. Explorer. Creator.",
-    "bio": "A curious life, a few creative detours. Stories, travels, music, and the chapters still unfolding.",
+    "location": "New York",
+    "shootId": "culture-08",
     "photo": "assets/profile/portrait.jpg",
-    "photoAlt": "JiaJie in a white and gold wrap, standing beside a stone column.",
+    "photoAlt": "JiaJie wearing white and gold Kente cloth and a black hat.",
     "instagram": "https://www.instagram.com/life_of_jiajie/",
     "instagramHandle": "@life_of_jiajie",
     "facebook": "https://www.facebook.com/yejiajie/"
@@ -77,44 +78,32 @@ window.JIAJIE_SITE = {
       {
         "when": "The beginning",
         "place": "Yantai, China",
-        "title": "Roots by the sea.",
-        "text": "I grew up in Yantai, Shandong. My story starts there."
+        "text": "I grew up in Yantai, on the coast of Shandong."
       },
       {
         "when": "At eighteen",
         "place": "Shanghai, China",
-        "title": "A bigger city. A new direction.",
         "text": "I moved to Shanghai to study software engineering at Fudan University."
       },
       {
-        "when": "The next move",
+        "when": "Graduate school",
         "place": "California, USA",
-        "title": "Across the Pacific.",
         "text": "I earned a master’s in computer science at the University of California, Irvine."
       },
       {
-        "when": "The engineering years",
+        "when": "Engineering",
         "place": "Facebook",
-        "title": "Building things that scale.",
         "text": "I spent several years working on large distributed systems at Facebook."
       },
       {
         "when": "Fall 2021",
         "place": "North Carolina A&T",
-        "title": "On the other side of the classroom.",
         "text": "As a visiting professor, I taught a computer science course."
       },
       {
-        "when": "The startup chapter",
+        "when": "Startup life",
         "place": "Rockset → a career break",
-        "title": "Choosing a different next step.",
         "text": "After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break."
-      },
-      {
-        "when": "Now & next",
-        "place": "Beyond one job title",
-        "title": "Making room for more.",
-        "text": "Travel, music, and television. Including a new chapter as executive producer and actor in Boys Like Us Season 2."
       }
     ]
   },
@@ -307,8 +296,8 @@ window.JIAJIE_SITE = {
         "date": "December 2024",
         "src": "assets/culture/charro-suit-mexico.jpg",
         "alt": "JiaJie in a Charro Suit in Mexico City, with the Palacio de Bellas Artes in the background.",
-        "width": 1000,
-        "height": 667,
+        "width": 2500,
+        "height": 1667,
         "location": "Mexico City, Mexico",
         "caption": "The **Charro Suit** (**Traje de Charro** in Spanish) honors Mexico’s charrería tradition, where horsemanship and artisan craftsmanship express community identity.",
         "wide": true,
@@ -430,8 +419,8 @@ window.JIAJIE_SITE = {
         "date": "September 2024",
         "src": "assets/postcards/cairo.jpg",
         "alt": "Travel photograph near a pyramid in Egypt.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3751,
         "wide": false,
         "credits": [
           {
@@ -451,8 +440,8 @@ window.JIAJIE_SITE = {
         "date": "September 2022",
         "src": "assets/postcards/paris.jpg",
         "alt": "Travel portrait beside the Louvre pyramid in Paris.",
-        "width": 800,
-        "height": 1000,
+        "width": 1092,
+        "height": 1365,
         "wide": false,
         "credits": [
           {
@@ -482,8 +471,8 @@ window.JIAJIE_SITE = {
         "date": "July 2024",
         "src": "assets/postcards/prague.jpg",
         "alt": "Travel portrait on a cobbled street in Prague.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "wide": false,
         "credits": [
           {
@@ -502,8 +491,8 @@ window.JIAJIE_SITE = {
         "date": "November 2024",
         "src": "assets/postcards/mombasa.jpg",
         "alt": "Travel photograph on a sunny street in Mombasa.",
-        "width": 753,
-        "height": 1000,
+        "width": 2500,
+        "height": 3320,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -514,8 +503,8 @@ window.JIAJIE_SITE = {
         "date": "August 2024",
         "src": "assets/postcards/istanbul.jpg",
         "alt": "Travel portrait by the waterfront in Istanbul.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -526,8 +515,8 @@ window.JIAJIE_SITE = {
         "date": "July 2024",
         "src": "assets/postcards/venice.jpg",
         "alt": "Travel portrait beside a canal and bridge in Venice.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -538,8 +527,8 @@ window.JIAJIE_SITE = {
         "date": "October 2024",
         "src": "assets/postcards/singapore.jpg",
         "alt": "Travel portrait beneath the Supertrees in Singapore.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -1100,7 +1089,6 @@ window.JIAJIE_SITE = {
     ]
   },
   "contact": {
-    "title": "The next chapter?",
-    "subtitle": "There’s always room for a good conversation."
+    "title": "Stay in touch."
   }
 };

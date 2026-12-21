@@ -6,13 +6,14 @@ A static, two-page personal website. No framework, package install, backend, or 
 
 - Eighteen Instagram-derived photos now use exact matches from the owner's 2022–2026 photo library: fourteen postcards, the Lagos Agbada portrait, and three Chicago portraits. The postcard cards show their full original framing, and landscape originals use the wide layout. Seventeen source files are copied byte for byte; Amsterdam has a lighter JPEG copy with its full 9504 × 6336 dimensions. The Hawaii original is still awaiting its folder location. Original filenames and hashes are recorded in `docs/photo-originals.json` and `SOURCES.md`.
 - The outbound “my website” card has been removed. This is the main website.
-- The welcome section places a compact music player above “A little cinema.” The two show cards display JiaJie’s role above each title and stack on mobile.
+- The opening shows the white and gold Kente portrait and JiaJie’s location in New York. Select the portrait to open the original photograph with credits. All motion respects reduced-motion preferences.
+- My story pairs “A few chapters. Still unfolding.” with the full timeline. Projects groups the series, podcast and music. The show cards display JiaJie’s role above each title and stack on mobile.
 - The Baddie Uncle Show with CJ Bomberr credits JiaJie as executive producer under the name The Genius Ye. Its dialog includes the original flyer and links to the show preview, interviews, YouTube channel and Instagram. The card opens the YouTube channel when JavaScript is disabled.
-- The Boys Like Us Season 2 card opens the official trailer with autoplay off. “YouTube playlist” opens the full season playlist in a new tab. “Behind the scenes” shows the three production photographs, Season 2 poster, four behind-the-scenes photographs, and one video. Switching views or closing the dialog stops playback. The playlist and both trailer links also work without JavaScript.
+- The Boys Like Us Season 2 card and shared links open “Behind the scenes” with three production photographs, the Season 2 poster, four behind-the-scenes photographs and one video. Selecting “Trailer” loads the official trailer with autoplay off. “YouTube playlist” opens the full season playlist in a new tab. Switching views or closing the dialog stops playback. The playlist and both trailer links also work without JavaScript.
 - The story timeline, travel map, progressively loaded travel gallery, music player, and contact links remain.
 - “Dressed for the journey.” appears directly above the postcards with garment names, places, and the owner-approved captions about cultural significance, preserving all nine photographs from the original “Call me cultural connoisseur” section and adding the Mexico City Charro Suit portrait from the postcards. The landscape Sarong, Charro Suit, and Galabeya photographs span two columns; all photographs open in the shared viewer and have local HTML fallbacks.
-- Top navigation links to Home, My story, The world, Dressed for the journey, Postcards, and NSFW, with the current section highlighted while scrolling.
-- A small, image-free “Not safe for work photos” card appears after the travel section. The NSFW navigation item prepares the remaining postcard rows before scrolling to it, so progressive loading cannot move the destination during the jump. Direct `#body-positive` links do the same; photographs remain lazy-loaded.
+- The sticky navigation links to Overview, My story, Projects, Travel, Style, Postcards, NSFW and Connect. On narrower screens the links move into a menu. With JavaScript off they remain directly accessible.
+- An image-free Body Positive card appears after Postcards. The NSFW and Connect links prepare the remaining postcard rows before scrolling, so the destination stays in place. Direct `#body-positive` and `#hello` links do the same. Photographs remain lazy-loaded.
 - The card opens an explicit 18+ content warning. Approval navigates to `bodypositive.html` on the same website, not back to the former website.
 - The separate gallery contains 34 photographs and one video: one opening bath photo, six photos in Chicago, five in Atlanta, Georgia, four photos and one pool video in Bali, six in Baltimore, and 12 photos across the remaining sessions. The Chicago section is dated September 2025 and credited to @photorsh. Eight owner-supplied photographs were appended to their existing sessions in the supplied order, without recompression. The opening portrait remains excluded. Unknown shoot dates remain blank.
 - Dressed for the journey contains 13 photographs, including the Guinean grand boubou photographed in Brussels, Belgium. Postcards contains 32 photographs, including the owner's selected Instagram additions and directly supplied travel portraits. The sixteen Instagram homepage additions and three Chicago portraits are bundled locally; exact post and slide references are recorded in `PHOTO-CREDITS-AUDIT.md`. The nine additional Instagram postcards retain their supplied order in the configuration, include caption-supported credits, and preserve the explicit April 2024 date for Tokyo. Shanghai is dated May 2024 from the original image's capture metadata. Square postcards retain their full framing.
@@ -41,7 +42,7 @@ For a local preview, run from the repository root (the globe needs an HTTP serve
 python -m http.server 8080 --directory public
 ```
 
-Then open `http://localhost:8080/`. Keep the files and folders together. All photographs, music artwork, globe data, the MapLibre renderer, scripts, styles, and icons are bundled locally. The photo galleries and interactive globe work offline. Opening the series or music dialog loads the corresponding YouTube or SoundCloud player over the internet. The travel globe opens in 3D with drag and keyboard rotation, zoom buttons, and shortcuts for The Americas, Europe & Africa, and Asia. It uses a snapshot of the owner's public BeenEverywhere places and simplified Natural Earth country boundaries. If JavaScript, WebGL, or globe data is unavailable, a text link opens the BeenEverywhere profile.
+Then open `http://localhost:8080/`. Keep the files and folders together. All photographs, music artwork, globe data, the MapLibre renderer, scripts, styles, and icons are bundled locally. The photo galleries and interactive globe work offline. Selecting Trailer loads YouTube over the internet. Opening the music dialog loads SoundCloud. The travel globe opens in 3D with drag and keyboard rotation, zoom buttons, and shortcuts for The Americas, Europe & Africa, and Asia. It uses a snapshot of the owner's public BeenEverywhere places and simplified Natural Earth country boundaries. If JavaScript, WebGL, or globe data is unavailable, a text link opens the BeenEverywhere profile.
 
 The home page sharing helper uses its current URL by default. `siteUrl` in `public/site-config.js` can optionally hold your final, absolute home URL. The body gallery has generic sharing metadata; no NSFW photograph is used as a social thumbnail.
 
@@ -57,6 +58,7 @@ public/assets/
   movie/         Boys Like Us photos, thumbnails and video, plus The Baddie Uncle Show flyer
   music/         Release artwork
   profile/       Homepage portrait
+  ye.svg         Monogram for the navigation bar
   favicon.svg    Outlined 葉 site icon; no font dependency
   favicon.ico    Small-size browser fallbacks
   apple-touch-icon.png  Home-screen icon
@@ -100,7 +102,8 @@ The site filenames below are relative to `public/`; `PHOTO-CREDITS-AUDIT.md` rem
 - `bodypositive-data.js`: the separate photo/video collection, groups, dates, photographer credits, and accessible descriptions. Video entries use `type: "video"`, `src`, `poster`, and the upright video dimensions. Posters load only after consent; the video loads on demand in the viewer, without autoplay.
 - `index.html`: homepage markup and content-warning text.
 - `bodypositive.html`: gallery entry page and the matching warning text. Keep the two warnings consistent when editing.
-- `styles.css`, `scroll.css`, `revision.css`: shared visual design and homepage additions.
+- `styles.css` holds shared type and layout rules. The homepage is styled in `home.css` and both pages use `dialogs.css` for overlays.
+- The opening portrait uses a custom SVG clipping path in `index.html`. When replacing it, match the path, dimensions and CSS placement to the new source. In `site-config.js`, `profile.location` sets the home city and `profile.shootId` selects the Style photo that provides the shoot location and credits.
 - `bodypositive.css`: photography-page layout.
 - `app.js`: homepage interactions.
 - `consent.js`: the shared warning and navigation behavior.
@@ -116,7 +119,7 @@ Edit the release date only in `project.outNowAt` in `site-config.js`. Include th
 
 Run the dependency-free gallery layout regression tests with `node --test tests/photo-layout.test.cjs`. They cover centered pairs, three-plus-one rebalancing, preservation of every photo, the real collections, and complete progressive-loading batches. GitHub Actions runs these checks on pushes and pull requests.
 
-The browser regression test is `node tests/photo-layout.browser.cjs`; it starts its own local server and requires Playwright and its Chromium browser. Set `BROWSER_CHANNEL=msedge` to use an installed Microsoft Edge browser instead. It checks actual desktop row widths, reduced landscape sizing, every loading batch, mobile overflow, and viewer order/wraparound at 1440, 950, 768, 701, 700, 390, and 320 pixels.
+The browser regression test is `node tests/photo-layout.browser.cjs`; it starts its own local server and requires Playwright and its Chromium browser. Set `BROWSER_CHANNEL=msedge` to use an installed Microsoft Edge browser instead. It checks the portrait controls, music dialog, mobile menu, consent warning, desktop row widths, reduced landscape sizing, every loading batch, mobile overflow, and viewer order/wraparound at 1440, 950, 768, 701, 700, 390, and 320 pixels.
 
 Run `node tests/travel-globe.browser.cjs` with the same browser setup to check globe startup. It checks three refreshes with delayed scripts and data at desktop and mobile sizes, verifies that the first visible map frame is fully rendered as a globe, exercises region buttons and zoom, and checks the text link when JavaScript, WebGL, or map data is unavailable.
 

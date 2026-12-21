@@ -78,11 +78,88 @@ function assertTwoColumnRows(state, unpaired = 0) {
   }
 }
 
+async function assertBehindTheScenes(page) {
+  assert.equal(await page.locator("#show-gallery").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#show-trailer").getAttribute("aria-pressed"), "false");
+  assert(await page.locator("#gallery-image").isVisible());
+  assert(await page.locator("#project-viewing").isHidden());
+  assert.equal(await page.locator("#project-player iframe").count(), 0);
+}
+
+async function checkHomepage(browser, origin, width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+  const errors = [];
+  const galleryRequests = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/*", route => {
+    const url = route.request().url();
+    if (/bodypositive-data|assets\/bodypositive/.test(url)) galleryRequests.push(url);
+    return url.startsWith(origin + "/") ? route.continue() : route.abort();
+  });
+  await page.goto(origin);
+  assert.equal(await page.locator("iframe").count(), 0);
+  assert(await page.locator(".story-link").evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
+  assert.equal(await page.locator("#home img").count(), 1);
+  assert.equal(await page.locator("#home button").count(), 0);
+  assert.equal(await page.locator("#profile-location").textContent(), "New York");
+  const portrait = page.locator("#portrait");
+  await portrait.evaluate(img => img.decode());
+  await page.locator("#view-portrait").click();
+  assert.equal(await page.locator("#gallery-image").getAttribute("src"), await portrait.getAttribute("src"));
+  assert(await page.locator("#gallery-credit").isVisible());
+  assert(await page.locator(".gallery-controls").isHidden());
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement.id === "view-portrait");
+  const scrollBehavior = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+  assert.equal(await scrollBehavior(), "auto");
+  await page.locator(".story-link").click();
+  assert.equal(await page.locator("#story details, #profile-bio, #story img").count(), 0);
+  assert.equal(await page.locator("#story-title").innerText(), "A few chapters.\nStill unfolding.");
+  assert(await page.locator("#story-timeline").isVisible());
+  assert.doesNotMatch(await page.locator("#story-timeline").textContent(), /Television/);
+  assert(await page.locator("#story-timeline li").last().isVisible());
+
+  const song = page.locator("#featured .music-card").first();
+  await song.click();
+  const player = page.locator("#soundcloud-slot iframe");
+  assert.equal(new URL(await player.getAttribute("src")).searchParams.get("auto_play"), "false");
+  await page.keyboard.press("Escape");
+  await player.waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.activeElement.matches(".music-card"));
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.equal(await scrollBehavior(), "smooth");
+  const menu = page.locator(".menu-toggle");
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.keyboard.press("Escape");
+    assert(await page.locator("#chapters").isHidden());
+    await menu.click();
+  }
+  await page.locator('#chapters a[href="#hello"]').click();
+  await page.locator('#chapters a[href="#hello"][aria-current="location"]').waitFor({ state: "attached" });
+  assert(await page.locator("#instagram-link").evaluate(link => link.getBoundingClientRect().bottom <= innerHeight));
+  assert.equal(await page.locator(".postcard").count(), 32);
+  if (await menu.isVisible()) assert(await page.locator("#chapters").isHidden());
+  await page.locator("#body-positive-link").click();
+  assert(await page.locator("#body-consent-dialog").isVisible());
+  await page.locator("#consent-cancel").click();
+  await page.goto(origin + "/bodypositive.html");
+  assert(await page.locator("#body-consent-dialog").isVisible());
+  assert.deepEqual(galleryRequests, []);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(`PASS ${width}×${height}: portraits, song, timeline, navigation and gallery warning`);
+}
+
 (async () => {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}) });
   try {
+    for (const [width, height] of [[1440, 900], [390, 844], [667, 375], [320, 568]]) {
+      await checkHomepage(browser, origin, width, height);
+    }
     for (const width of [1440, 950, 768, 701, 700, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 950 } });
       const errors = [];
@@ -116,9 +193,11 @@ function assertTwoColumnRows(state, unpaired = 0) {
       // Intercept the player request so the test exercises the site's frame policy offline.
       const player = page.locator("#project-player iframe");
       assert.equal(await player.count(), 0);
-      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/*");
       await page.locator("#project-card").click();
+      await assertBehindTheScenes(page);
       assert.equal(await page.locator("#detail-role").textContent(), await page.locator("#project-role").textContent());
+      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/*");
+      await page.locator("#show-trailer").click();
       const embedURL = new URL((await request).url());
       assert.equal(embedURL.pathname, "/embed/-yGda60pDgk");
       assert(!embedURL.searchParams.has("list"));
@@ -136,7 +215,7 @@ function assertTwoColumnRows(state, unpaired = 0) {
       assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
       assert(await page.locator("#gallery-media").isHidden());
       await page.locator("#show-gallery").click();
-      assert.equal(await player.count(), 0);
+      await assertBehindTheScenes(page);
       assert(await playlist.isVisible());
       await page.keyboard.press("ArrowLeft");
       assert(await page.locator("#gallery-video").isVisible());
@@ -235,7 +314,7 @@ function assertTwoColumnRows(state, unpaired = 0) {
         assert.equal(await dialog.locator("#detail-status").textContent(), status);
         assert.equal(await dialog.locator("#detail-release").textContent(), date);
         assert(await page.locator("#show-trailer").isVisible());
-        assert(await page.locator("#project-player iframe").isVisible());
+        await assertBehindTheScenes(page);
       }
       // Start with the actual homepage widget, before the dialog has ever opened.
       await page.goto(origin + "/#screen");
