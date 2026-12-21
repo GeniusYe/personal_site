@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { shuffledPhotoRows, twoColumnPhotoRows, photoRowPlacements, photoRowEnds, photoBatchEnd } = require("../public/photo-layout.js");
+const { shuffledPhotoRows, orderedPhotoRows, twoColumnPhotoRows, photoRowPlacements, photoRowEnds, photoBatchEnd } = require("../public/photo-layout.js");
 
 function photos(wide, single) {
   return Array.from({ length: wide + single }, (_, id) => ({ id, wide: id < wide }));
@@ -16,33 +16,69 @@ function seededRandom(seed) {
   };
 }
 
-const centeredPair = [{ start: 2, span: 2 }, { start: 4, span: 2 }];
+const spaces = row => row.reduce((total, photo) => total + (photo.wide ? 2 : 1), 0);
 
 function assertRowPlacements(rows) {
   const placements = photoRowPlacements(rows);
+  assert.equal(placements.length, rows.flat().length);
   let offset = 0;
   for (const row of rows) {
-    const cards = placements.slice(offset, offset + row.length);
-    if (row.length === 2 && row.every(photo => !photo.wide)) {
-      assert.deepEqual(cards, centeredPair);
-    } else {
-      assert.equal(cards.reduce((sum, card) => sum + card.span, 0), 6);
-      assert(cards.every(({ span, start }) => start === undefined && Number.isInteger(span) && span >= 1 && span <= 6));
+    const width = spaces(row);
+    assert(width > 0 && width <= 4);
+    let start = 1 + (4 - width);
+    for (const photo of row) {
+      const span = photo.wide ? 4 : 2;
+      assert.deepEqual(placements[offset++], { start, span });
+      start += span;
     }
-    offset += row.length;
   }
 }
 
-test("a landscape and portrait receive two-thirds and one-third of a row", () => {
-  const rows = shuffledPhotoRows(photos(1, 1), seededRandom(1));
-  assert.equal(rows.length, 1);
-  rows[0].forEach((photo, index) => assert.equal(photoRowPlacements(rows)[index].span, photo.wide ? 4 : 2));
+test("two landscapes, a landscape and two portraits, or four portraits fill a row", () => {
+  for (const input of [photos(2, 0), photos(1, 2), photos(0, 4)]) {
+    const rows = shuffledPhotoRows(input, seededRandom(1));
+    assert.deepEqual(rows.map(spaces), [4]);
+    assertRowPlacements(rows);
+  }
 });
 
-test("three portraits fill one row", () => {
-  const rows = shuffledPhotoRows(photos(0, 3), seededRandom(2));
-  assert.deepEqual(photoRowPlacements(rows), [{ span: 2 }, { span: 2 }, { span: 2 }]);
+test("five, six and seven portraits finish with balanced rows at normal card widths", () => {
+  for (const [count, expected] of [[5, [3, 2]], [6, [3, 3]], [7, [4, 3]], [9, [4, 3, 2]]]) {
+    const rows = shuffledPhotoRows(photos(0, count), seededRandom(2));
+    assert.deepEqual(rows.map(row => row.length), expected);
+    assertRowPlacements(rows);
+  }
 });
+
+test("mixed tails avoid leaving a single landscape when a pair is possible", () => {
+  for (const wide of [1, 2, 3]) {
+    const rows = shuffledPhotoRows(photos(wide, 9 - 2 * wide), seededRandom(3));
+    assert.deepEqual(rows.map(spaces), [4, 3, 2]);
+    assert.equal(rows.at(-1).length, 2);
+    assertRowPlacements(rows);
+  }
+});
+
+test("full rows group photos with similar displayed heights without cropping", () => {
+  const input = photos(0, 8).map(photo => ({ ...photo, width: 600, height: photo.id % 2 ? 900 : 600 }));
+  for (let seed = 0; seed < 10; seed++) {
+    const rows = shuffledPhotoRows(input, seededRandom(seed));
+    assert.equal(rows.length, 2);
+    for (const row of rows) assert(row.every(photo => photo.height === row[0].height));
+  }
+});
+
+test("session rows balance the ending without reordering a shoot", () => {
+  for (const [pattern, expected] of [["11111", [3, 2]], ["111111", [3, 3]], ["11122", [3, 4]],
+    ["11222", [4, 4]], ["1211", [3, 2]], ["2", [2]], ["", []]]) {
+    const input = Array.from(pattern, (size, id) => ({ id, wide: size === "2" }));
+    const rows = orderedPhotoRows(input);
+    assert.deepEqual(rows.flat().map(photo => photo.id), input.map(photo => photo.id));
+    assert.deepEqual(rows.map(spaces), expected);
+    assertRowPlacements(rows);
+  }
+});
+
 
 test("two columns pair narrow photos across wide rows and leave any extra narrow photo at the end", () => {
   const [wide1, wide2, wide3, narrow1, narrow2, narrow3] = photos(3, 3);
@@ -51,34 +87,7 @@ test("two columns pair narrow photos across wide rows and leave any extra narrow
   ]);
 });
 
-test("two remaining portraits keep their usual width and center in the final row", () => {
-  const rows = shuffledPhotoRows(photos(2, 7), seededRandom(3));
-  assert.equal(rows.at(-1).length, 2);
-  assert(rows.at(-1).every(photo => !photo.wide));
-  assert.deepEqual(photoRowPlacements([rows.at(-1)]), centeredPair);
-  assertRowPlacements(rows);
-});
-
-test("three plus one remaining portraits become two centered pairs", () => {
-  const rows = shuffledPhotoRows(photos(2, 6), seededRandom(4));
-  const portraitRows = rows.filter(row => row.every(photo => !photo.wide));
-  assert.deepEqual(portraitRows.map(row => row.length), [2, 2]);
-  assert.deepEqual(photoRowPlacements(portraitRows), [...centeredPair, ...centeredPair]);
-  assertRowPlacements(rows);
-});
-
-test("empty, lone-photo, and excess-landscape collections remain valid", () => {
-  assert.deepEqual(shuffledPhotoRows([]), []);
-  assert.deepEqual(photoRowPlacements([]), []);
-  assert.deepEqual(photoRowPlacements([photos(2, 0)]), [{ span: 3 }, { span: 3 }]);
-  for (const input of [photos(0, 1), photos(1, 0), photos(5, 0), photos(5, 1)]) {
-    const rows = shuffledPhotoRows(input, seededRandom(5));
-    assert.equal(rows.flat().length, input.length);
-    assertRowPlacements(rows);
-  }
-});
-
-test("4,200 seeded layouts place every original photo exactly once", () => {
+test("4,200 seeded layouts use the minimum rows, avoid orphans and preserve every photo", () => {
   for (let wide = 0; wide < 12; wide++) for (let single = 0; single < 35; single++) for (let seed = 0; seed < 10; seed++) {
     const input = photos(wide, single);
     const original = JSON.stringify(input);
@@ -86,25 +95,33 @@ test("4,200 seeded layouts place every original photo exactly once", () => {
     assert.equal(JSON.stringify(input), original);
     assert.deepEqual(rows.flat().map(photo => photo.id).sort((a, b) => a - b), input.map(photo => photo.id));
     assertRowPlacements(rows);
-    if (single >= wide) for (const row of rows) if (row.some(photo => photo.wide)) {
-      assert.equal(row.length, 2);
-      assert.equal(row.filter(photo => photo.wide).length, 1);
-    }
+    assert.equal(rows.length, Math.ceil((2 * wide + single) / 4));
+    assert(rows.slice(0, -2).every(row => spaces(row) === 4));
+    assert(rows.slice(0, -1).every(row => row.length >= 2));
+    if (input.length >= 2 * rows.length) assert(rows.every(row => row.length >= 2));
+    if (rows.length >= 2 && single > 0) assert(spaces(rows.at(-2)) - spaces(rows.at(-1)) <= 1);
   }
 });
 
-test("real clothing and postcard collections keep centered pairs across repeated shuffles", () => {
+test("the real Style and Postcards collections fill four and eleven rows across shuffles", () => {
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../public/site-config.js"), "utf8"), context);
-  for (const collection of [context.window.JIAJIE_SITE.culture, context.window.JIAJIE_SITE.travel]) {
+  const { culture, travel } = context.window.JIAJIE_SITE;
+  for (const [collection, count] of [[culture, 4], [travel, 11]]) {
+    const orders = new Set();
     for (let seed = 0; seed < 50; seed++) {
       const rows = shuffledPhotoRows(collection.photos, seededRandom(seed));
+      const ids = rows.flat().map(photo => photo.id);
+      orders.add(ids.join(","));
       assertRowPlacements(rows);
-      assert.equal(new Set(rows.flat().map(photo => photo.id)).size, collection.photos.length);
-      assert(rows.every(row => row.length >= 2));
+      assert.equal(new Set(ids).size, collection.photos.length);
+      assert.equal(rows.length, count);
+      assert(rows.every(row => spaces(row) === 4));
     }
+    assert(orders.size > 1);
   }
 });
+
 
 test("each initial or subsequent batch ends at a complete row", () => {
   for (let seed = 0; seed < 20; seed++) {

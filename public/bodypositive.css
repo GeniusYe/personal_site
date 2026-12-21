@@ -21,10 +21,8 @@
 .body-shoot-header h2 { font-size: clamp(30px, 4vw, 58px); margin: 0; }
 .body-shoot-header p { color: var(--muted); font-size: 15px; text-align: right; }
 .body-shoot-header a, .body-lightbox-caption a { text-decoration: underline; text-underline-offset: 3px; }
-.body-photo-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: clamp(12px, 2vw, 26px); }
-.body-photo-grid.has-one { grid-template-columns: minmax(0,480px); justify-content: center; }
-.body-shoot:first-child .body-photo-grid.has-one { grid-template-columns: minmax(0,1fr); }
-.body-portrait { min-width: 0; }
+.body-photo-grid { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); align-items: start; gap: clamp(12px, 2vw, 26px); }
+.body-portrait { min-width: 0; grid-column: var(--photo-start) / span var(--photo-columns); }
 .body-portrait-button { display: block; position: relative; width: 100%; border-radius: 18px; background: var(--panel); overflow: hidden; text-align: left; }
 .body-portrait-button img { width: 100%; height: auto; }
 .body-portrait-button .image-failed { visibility: hidden; }
@@ -46,6 +44,8 @@
   .body-shoot-header { display: block; }
   .body-shoot-header p { text-align: left; margin-top: 10px; font-size: 14px; }
   .body-photo-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .body-portrait { grid-column: auto; }
+  .body-portrait:only-child { grid-column: 1 / -1; }
   .body-portrait-button { border-radius: 12px; }
 }
 @media (max-width: 420px) { .body-photo-grid { grid-template-columns: 1fr; } }

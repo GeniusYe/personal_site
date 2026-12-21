@@ -133,7 +133,7 @@
     $('body-photo-count').textContent = `${totals.join(' · ')} · A personal collection`;
     $('body-year').textContent = String(new Date().getFullYear());
     groups.forEach((group, groupIndex) => {
-      const items = photos.map((p,i) => ({p,i})).filter(({p}) => p.group === group.id);
+      const items = photos.map((p,i) => ({p, i, wide: p.width > p.height})).filter(({p}) => p.group === group.id);
       if (!items.length) return;
       const section = el('section', 'body-shoot');
       // Configured ids are never inserted as HTML.
@@ -152,8 +152,15 @@
         caption.append(credit);
       }
       header.append(caption);
-      const grid = el('div', `body-photo-grid${items.length === 1 ? ' has-one' : ''}`);
-      items.forEach(({p,i}) => grid.append(makePhoto(p,i)));
+      const grid = el('div', 'body-photo-grid');
+      const { orderedPhotoRows, photoRowPlacements } = window.JIAJIE_PHOTO_LAYOUT;
+      const placements = photoRowPlacements(orderedPhotoRows(items));
+      items.forEach(({p,i}, index) => {
+        const card = makePhoto(p,i);
+        card.style.setProperty('--photo-start', placements[index].start);
+        card.style.setProperty('--photo-columns', placements[index].span);
+        grid.append(card);
+      });
       section.append(header,grid); host.append(section);
       if (groupIndex !== 0) {
         const link = el('a', '', (group.title || 'Session').replace(/\.$/,''));
