@@ -16,11 +16,11 @@
 <link href="assets/favicon.svg?v=leaf" rel="icon" sizes="any" type="image/svg+xml"/>
 <link href="assets/apple-touch-icon.png?v=leaf" rel="apple-touch-icon" sizes="180x180"/>
 <link href="styles.css" rel="stylesheet"/>
-<link href="home.css" rel="stylesheet"/>
+<link href="home.css?v=portrait-story" rel="stylesheet"/>
 <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet"/>
-<script defer="" src="site-config.js?v=portrait"></script>
+<script defer="" src="site-config.js?v=portrait-story"></script>
 <script defer="" src="photo-layout.js"></script>
-<script defer="" src="app.js?v=portrait"></script>
+<script defer="" src="app.js?v=portrait-bts"></script>
 <script defer="" src="travel-globe.js"></script>
 <link href="dialogs.css" rel="stylesheet"/>
 <script defer="" src="consent.js"></script>
@@ -108,18 +108,15 @@
     </figure>
     <div>
       <h2 id="story-title">My story.</h2>
-      <p id="profile-bio">I grew up in Yantai, China. I worked at Facebook and Rockset, then took a break from engineering. I’m an actor and executive producer on the second season of the Nigerian series Boys Like Us.</p>
-      <details class="story-details">
-        <summary>My timeline</summary>
-        <ol class="timeline" id="story-timeline">
-          <li class="timeline-item"><div class="timeline-meta"><span>The beginning</span><span>Yantai, China</span></div><p>I grew up in Yantai, on the coast of Shandong.</p></li>
-          <li class="timeline-item"><div class="timeline-meta"><span>At eighteen</span><span>Shanghai, China</span></div><p>I moved to Shanghai to study software engineering at Fudan University.</p></li>
-          <li class="timeline-item"><div class="timeline-meta"><span>Graduate school</span><span>California, USA</span></div><p>I earned a master’s in computer science at the University of California, Irvine.</p></li>
-          <li class="timeline-item"><div class="timeline-meta"><span>Engineering</span><span>Facebook</span></div><p>I spent several years working on large distributed systems at Facebook.</p></li>
-          <li class="timeline-item"><div class="timeline-meta"><span>Fall 2021</span><span>North Carolina A&amp;T</span></div><p>As a visiting professor, I taught a computer science course.</p></li>
-          <li class="timeline-item"><div class="timeline-meta"><span>Startup life</span><span>Rockset → a career break</span></div><p>After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break.</p></li>
-          <li class="timeline-item"><div class="timeline-meta"><span>Television</span><span>Boys Like Us</span></div><p>I joined Boys Like Us for Season 2 as an executive producer and actor.</p></li></ol>
-      </details>
+      <ol class="timeline" id="story-timeline">
+        <li class="timeline-item"><div class="timeline-meta"><span>The beginning</span><span>Yantai, China</span></div><p>I grew up in Yantai, on the coast of Shandong.</p></li>
+        <li class="timeline-item"><div class="timeline-meta"><span>At eighteen</span><span>Shanghai, China</span></div><p>I moved to Shanghai to study software engineering at Fudan University.</p></li>
+        <li class="timeline-item"><div class="timeline-meta"><span>Graduate school</span><span>California, USA</span></div><p>I earned a master’s in computer science at the University of California, Irvine.</p></li>
+        <li class="timeline-item"><div class="timeline-meta"><span>Engineering</span><span>Facebook</span></div><p>I spent several years working on large distributed systems at Facebook.</p></li>
+        <li class="timeline-item"><div class="timeline-meta"><span>Fall 2021</span><span>North Carolina A&amp;T</span></div><p>As a visiting professor, I taught a computer science course.</p></li>
+        <li class="timeline-item"><div class="timeline-meta"><span>Startup life</span><span>Rockset → a career break</span></div><p>After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break.</p></li>
+        <li class="timeline-item"><div class="timeline-meta"><span>Television</span><span>Boys Like Us</span></div><p>I joined Boys Like Us for Season 2 as an executive producer and actor.</p></li>
+      </ol>
     </div>
   </div>
 </section>
@@ -133,7 +130,7 @@
 <span class="project-role" id="project-role">Executive producer &amp; actor</span>
 <span class="project-card-title" id="project-card-title"><span class="show-title">Boys Like Us</span> <span id="project-season">Season 2</span></span>
 <span class="show-meta" id="project-status">TV series</span>
-<span class="project-discover"><span>Trailer &amp; series details</span><span aria-hidden="true" class="project-arrow">↗</span></span>
+<span class="project-discover"><span>Behind the scenes &amp; trailer</span><span aria-hidden="true" class="project-arrow">↗</span></span>
 </span>
 </a>
 <a aria-controls="podcast-dialog" aria-haspopup="dialog" class="project-card" href="https://www.youtube.com/@TheBaddieUncleShowwithCJBomber" id="podcast-card" rel="noopener noreferrer" target="_blank">
@@ -334,8 +331,8 @@
 <div><h2 id="gallery-title">Postcards from the road</h2><p id="gallery-subtitle"></p></div>
 <span aria-live="polite" class="gallery-count" id="gallery-count"></span>
 <div aria-label="Series media" class="project-switch" hidden="" id="project-switch" role="group">
-<button aria-controls="gallery-media" aria-pressed="false" id="show-gallery" type="button">Behind the scenes</button>
-<button aria-controls="project-viewing" aria-pressed="true" id="show-trailer" type="button"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1v10l9-5z"/></svg>Trailer</button>
+<button aria-controls="gallery-media" aria-pressed="true" id="show-gallery" type="button">Behind the scenes</button>
+<button aria-controls="project-viewing" aria-pressed="false" id="show-trailer" type="button"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1v10l9-5z"/></svg>Trailer</button>
 <a aria-label="YouTube playlist for the full season (opens in a new tab)" hidden="" id="project-watch" rel="noopener noreferrer" target="_blank" title="Open the full season playlist on YouTube"><span>YouTube playlist&nbsp;<span aria-hidden="true">↗</span></span></a>
 </div>
 </div>

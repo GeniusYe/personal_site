@@ -343,7 +343,6 @@
   setText("#footer-name", profile.name);
   setText("#profile-wordmark", profile.name);
   setText("#profile-roles", profile.roles);
-  setText("#profile-bio", profile.bio);
   setText("#instagram-handle", profile.instagramHandle);
   setText("#year", new Date().getFullYear());
   setImage($("#portrait"), profile.photo, profile.photoAlt || `Portrait of ${profile.name}`);
@@ -654,7 +653,7 @@
         thumbnails.append(button);
       });
     }
-    showGalleryMedia(true);
+    showGalleryMedia(false);
     if (!galleryDialog.open) { lockScroll(); galleryDialog.showModal(); }
     thumbnails.scrollTop = 0;
     galleryDialog.scrollTop = 0;
@@ -1032,7 +1031,7 @@
     setText("#project-status", status);
     setText("#detail-status", status);
     if (galleryState.mode === "project") setText("#gallery-eyebrow", status);
-    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${project.role}, ${status}: trailer, YouTube playlist, series details, and ${mediaCount}`);
+    projectCard.setAttribute("aria-label", `Explore ${project.title} ${project.season}, ${project.role}, ${status}: behind the scenes, trailer, YouTube playlist, series details, and ${mediaCount}`);
     // Cap long waits to avoid overflowing the browser's timer delay.
     if (remaining > 0) releaseTimer = setTimeout(renderProjectRelease, Math.min(remaining, 86400000));
   }

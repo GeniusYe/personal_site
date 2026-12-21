@@ -9,7 +9,6 @@ window.JIAJIE_SITE = {
     "name": "JiaJie",
     "handle": "everything.jiajie",
     "roles": "Engineer. Explorer. Creator.",
-    "bio": "I grew up in Yantai, China. I worked at Facebook and Rockset, then took a break from engineering. I’m an actor and executive producer on the second season of the Nigerian series Boys Like Us.",
     "photo": "assets/profile/portrait.jpg",
     "photoAlt": "JiaJie wearing white and gold Kente cloth and a black hat.",
     "instagram": "https://www.instagram.com/life_of_jiajie/",

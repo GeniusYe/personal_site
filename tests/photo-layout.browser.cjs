@@ -78,6 +78,14 @@ function assertTwoColumnRows(state, unpaired = 0) {
   }
 }
 
+async function assertBehindTheScenes(page) {
+  assert.equal(await page.locator("#show-gallery").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#show-trailer").getAttribute("aria-pressed"), "false");
+  assert(await page.locator("#gallery-image").isVisible());
+  assert(await page.locator("#project-viewing").isHidden());
+  assert.equal(await page.locator("#project-player iframe").count(), 0);
+}
+
 async function checkHomepage(browser, origin, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
   const errors = [];
@@ -112,8 +120,9 @@ async function checkHomepage(browser, origin, width, height) {
   await player.waitFor({ state: "detached" });
   await page.waitForFunction(() => document.activeElement.id === "listen");
   await page.locator(".story-link").click();
-  await page.locator(".story-details summary").click();
-  assert(await page.locator("#story-timeline").isVisible());
+  assert.equal(await page.locator("#story details, #profile-bio").count(), 0);
+  assert(await page.locator("#story-title + #story-timeline").isVisible());
+  assert(await page.locator("#story-timeline li").last().isVisible());
 
   const menu = page.locator(".menu-toggle");
   if (await menu.isVisible()) {
@@ -178,9 +187,11 @@ async function checkHomepage(browser, origin, width, height) {
       // Intercept the player request so the test exercises the site's frame policy offline.
       const player = page.locator("#project-player iframe");
       assert.equal(await player.count(), 0);
-      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/*");
       await page.locator("#project-card").click();
+      await assertBehindTheScenes(page);
       assert.equal(await page.locator("#detail-role").textContent(), await page.locator("#project-role").textContent());
+      const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/*");
+      await page.locator("#show-trailer").click();
       const embedURL = new URL((await request).url());
       assert.equal(embedURL.pathname, "/embed/-yGda60pDgk");
       assert(!embedURL.searchParams.has("list"));
@@ -198,7 +209,7 @@ async function checkHomepage(browser, origin, width, height) {
       assert(await page.locator("#gallery-dialog").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
       assert(await page.locator("#gallery-media").isHidden());
       await page.locator("#show-gallery").click();
-      assert.equal(await player.count(), 0);
+      await assertBehindTheScenes(page);
       assert(await playlist.isVisible());
       await page.keyboard.press("ArrowLeft");
       assert(await page.locator("#gallery-video").isVisible());
@@ -297,7 +308,7 @@ async function checkHomepage(browser, origin, width, height) {
         assert.equal(await dialog.locator("#detail-status").textContent(), status);
         assert.equal(await dialog.locator("#detail-release").textContent(), date);
         assert(await page.locator("#show-trailer").isVisible());
-        assert(await page.locator("#project-player iframe").isVisible());
+        await assertBehindTheScenes(page);
       }
       // Start with the actual homepage widget, before the dialog has ever opened.
       await page.goto(origin + "/#screen");
