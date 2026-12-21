@@ -164,6 +164,7 @@
 
 /* Native scroll animations are optional. Content is fully visible without them. */
 @media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
   .hero-stage { animation: light-up .85s ease-out; }
   #view-portrait { animation: rise .9s cubic-bezier(.16,.75,.3,1); }
   @supports (animation-timeline: view()) {

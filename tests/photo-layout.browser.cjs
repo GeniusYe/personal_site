@@ -110,6 +110,8 @@ async function checkHomepage(browser, origin, width, height) {
   assert(await page.locator(".gallery-controls").isHidden());
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.activeElement.id === "view-portrait");
+  const scrollBehavior = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+  assert.equal(await scrollBehavior(), "auto");
   await page.locator(".story-link").click();
   assert.equal(await page.locator("#story details, #profile-bio, #story img").count(), 0);
   assert.equal(await page.locator("#story-title").innerText(), "A few chapters.\nStill unfolding.");
@@ -125,6 +127,8 @@ async function checkHomepage(browser, origin, width, height) {
   await player.waitFor({ state: "detached" });
   await page.waitForFunction(() => document.activeElement.matches(".music-card"));
 
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.equal(await scrollBehavior(), "smooth");
   const menu = page.locator(".menu-toggle");
   if (await menu.isVisible()) {
     await menu.click();
@@ -133,7 +137,8 @@ async function checkHomepage(browser, origin, width, height) {
     await menu.click();
   }
   await page.locator('#chapters a[href="#hello"]').click();
-  await page.waitForFunction(() => document.querySelector("#instagram-link").getBoundingClientRect().bottom <= innerHeight);
+  await page.locator('#chapters a[href="#hello"][aria-current="location"]').waitFor({ state: "attached" });
+  assert(await page.locator("#instagram-link").evaluate(link => link.getBoundingClientRect().bottom <= innerHeight));
   assert.equal(await page.locator(".postcard").count(), 32);
   if (await menu.isVisible()) assert(await page.locator("#chapters").isHidden());
   await page.locator("#body-positive-link").click();

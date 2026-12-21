@@ -296,8 +296,8 @@ window.JIAJIE_SITE = {
         "date": "December 2024",
         "src": "assets/culture/charro-suit-mexico.jpg",
         "alt": "JiaJie in a Charro Suit in Mexico City, with the Palacio de Bellas Artes in the background.",
-        "width": 1000,
-        "height": 667,
+        "width": 2500,
+        "height": 1667,
         "location": "Mexico City, Mexico",
         "caption": "The **Charro Suit** (**Traje de Charro** in Spanish) honors Mexico’s charrería tradition, where horsemanship and artisan craftsmanship express community identity.",
         "wide": true,
@@ -419,8 +419,8 @@ window.JIAJIE_SITE = {
         "date": "September 2024",
         "src": "assets/postcards/cairo.jpg",
         "alt": "Travel photograph near a pyramid in Egypt.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3751,
         "wide": false,
         "credits": [
           {
@@ -440,8 +440,8 @@ window.JIAJIE_SITE = {
         "date": "September 2022",
         "src": "assets/postcards/paris.jpg",
         "alt": "Travel portrait beside the Louvre pyramid in Paris.",
-        "width": 800,
-        "height": 1000,
+        "width": 1092,
+        "height": 1365,
         "wide": false,
         "credits": [
           {
@@ -471,8 +471,8 @@ window.JIAJIE_SITE = {
         "date": "July 2024",
         "src": "assets/postcards/prague.jpg",
         "alt": "Travel portrait on a cobbled street in Prague.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "wide": false,
         "credits": [
           {
@@ -491,8 +491,8 @@ window.JIAJIE_SITE = {
         "date": "November 2024",
         "src": "assets/postcards/mombasa.jpg",
         "alt": "Travel photograph on a sunny street in Mombasa.",
-        "width": 753,
-        "height": 1000,
+        "width": 2500,
+        "height": 3320,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -503,8 +503,8 @@ window.JIAJIE_SITE = {
         "date": "August 2024",
         "src": "assets/postcards/istanbul.jpg",
         "alt": "Travel portrait by the waterfront in Istanbul.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -515,8 +515,8 @@ window.JIAJIE_SITE = {
         "date": "July 2024",
         "src": "assets/postcards/venice.jpg",
         "alt": "Travel portrait beside a canal and bridge in Venice.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "credit": "",
         "creditUrl": "",
         "wide": false
@@ -527,8 +527,8 @@ window.JIAJIE_SITE = {
         "date": "October 2024",
         "src": "assets/postcards/singapore.jpg",
         "alt": "Travel portrait beneath the Supertrees in Singapore.",
-        "width": 667,
-        "height": 1000,
+        "width": 2500,
+        "height": 3750,
         "credit": "",
         "creditUrl": "",
         "wide": false
