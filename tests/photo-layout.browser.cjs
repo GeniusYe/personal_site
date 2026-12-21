@@ -29,9 +29,12 @@ async function inspect(page, selector) {
     const rows = [];
     for (const card of cards) {
       const rect = card.getBoundingClientRect();
-      let row = rows.find(row => Math.abs(row.top - rect.top) < 1);
-      if (!row) { row = { top: rect.top, cards: [], span: 0 }; rows.push(row); }
-      const wide = card.matches(".postcard-wide,.culture-card-wide");
+      // Measure the grid position independently of the scroll reveal transform.
+      const top = card.offsetTop;
+      let row = rows.find(row => row.top === top);
+      if (!row) { row = { top, cards: [], span: 0 }; rows.push(row); }
+      const wide = card.matches(".postcard-wide,.culture-card-wide") ||
+        (card.matches(".body-portrait") && card.style.getPropertyValue("--photo-columns") === "4");
       const style = getComputedStyle(card);
       const span = [style.gridColumnStart, style.gridColumnEnd].find(value => value.startsWith("span "));
       row.span += Number(span?.slice(5));
@@ -41,26 +44,17 @@ async function inspect(page, selector) {
   });
 }
 
-function assertDesktopRows(state) {
-  const columnWidth = (state.gridWidth - 2 * state.gap) / 3;
+function assertDesktopRows(state, widths = state.rows.map(() => 4)) {
+  const pitch = (state.gridWidth + state.gap) / 4;
+  assert(!state.overflow);
+  assert.deepEqual(state.rows.map(row => row.span / 2), widths);
   for (const row of state.rows) {
-    const pair = row.cards.length === 2 && row.cards.every(card => !card.wide);
-    assert.equal(row.span, pair ? 4 : 6);
-    for (let i = 1; i < row.cards.length; i++) {
-      assert(row.cards[i].left >= row.cards[i - 1].left + row.cards[i - 1].width + state.gap - 1);
-    }
-    if (row.cards.some(card => card.wide)) {
-      assert.equal(row.cards.length, 2);
-      const wide = row.cards.find(card => card.wide);
-      const allocation = (state.gridWidth - state.gap) * 2 / 3 + state.gap / 3;
-      assert(Math.abs(wide.width - allocation * 0.9) < 1, "wide cards retain their smaller sizing");
-    } else {
-      assert.equal(row.cards.length, pair ? 2 : 3);
-      row.cards.forEach((card, i) => {
-        assert(Math.abs(card.width - columnWidth) < 1, "portraits keep their three-column width");
-        const expectedLeft = (i + (pair ? 0.5 : 0)) * (columnWidth + state.gap);
-        assert(Math.abs(card.left - expectedLeft) < 1, "portraits are centered with the normal gap");
-      });
+    let column = (4 - row.span / 2) / 2;
+    for (const card of row.cards) {
+      const size = card.wide ? 2 : 1;
+      assert(Math.abs(card.width - (size * pitch - state.gap)) < 1, "each card has the right span");
+      assert(Math.abs(card.left - column * pitch) < 1, "rows are centered and have no internal holes");
+      column += size;
     }
   }
 }
@@ -84,6 +78,42 @@ async function assertBehindTheScenes(page) {
   assert(await page.locator("#gallery-image").isVisible());
   assert(await page.locator("#project-viewing").isHidden());
   assert.equal(await page.locator("#project-player iframe").count(), 0);
+}
+
+async function checkSessionLayout(browser, origin) {
+  // Exercise the ordered gallery with placeholder images only.
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const examples = [
+    { pattern: "11111", widths: [3, 2] },
+    { pattern: "111111", widths: [3, 3] },
+    { pattern: "11122", widths: [3, 4] },
+    { pattern: "11222", widths: [4, 4] },
+    { pattern: "2", widths: [2] }
+  ];
+  const data = {
+    groups: examples.map(({ pattern }) => ({ id: pattern })),
+    photos: examples.flatMap(({ pattern }) => Array.from(pattern, (size, i) => ({
+      group: pattern, title: `${pattern}-${i}`, src: `assets/favicon.svg?sample=${pattern}-${i}`,
+      width: size === "2" ? 600 : 300, height: 400
+    })))
+  };
+  await page.route("**/bodypositive-data.js", route => route.fulfill({
+    contentType: "text/javascript", body: "window.JIAJIE_BODY_PHOTOS = " + JSON.stringify(data)
+  }));
+  await page.route("**/assets/bodypositive/**", route => route.abort());
+  await page.goto(origin + "/bodypositive.html");
+  assert.equal(await page.locator(".body-portrait").count(), 0);
+  await page.locator("#consent-approve").click();
+  await page.locator(".body-portrait").first().waitFor();
+  for (const [index, { widths }] of examples.entries()) {
+    assertDesktopRows(await inspect(page, `#shoot-${index} .body-portrait`), widths);
+  }
+  assert.deepEqual(await page.locator(".body-portrait img").evaluateAll(images => images.map(img => img.src)),
+    data.photos.map(photo => new URL(photo.src, origin).href));
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.close();
+  console.log("PASS session order, centered short rows and full mixed rows with placeholder images");
 }
 
 async function checkHomepage(browser, origin, width, height) {
@@ -157,6 +187,7 @@ async function checkHomepage(browser, origin, width, height) {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}) });
   try {
+    await checkSessionLayout(browser, origin);
     for (const [width, height] of [[1440, 900], [390, 844], [667, 375], [320, 568]]) {
       await checkHomepage(browser, origin, width, height);
     }
@@ -172,7 +203,7 @@ async function checkHomepage(browser, origin, width, height) {
         const culture = await inspect(page, ".culture-card");
         assert.equal(culture.count, 13);
         assert.equal(culture.unique, culture.count);
-        if (width > 700) assertDesktopRows(culture);
+        if (width > 700) assertDesktopRows(culture, [4, 4, 4, 4]);
         else assertTwoColumnRows(culture);
         while (true) {
           const state = await inspect(page, ".postcard");
@@ -180,7 +211,11 @@ async function checkHomepage(browser, origin, width, height) {
           assert(!state.overflow);
           if (width > 700) assertDesktopRows(state);
           else assertTwoColumnRows(state);
-          if (await page.locator("#travel-sentinel").isHidden()) { assert.equal(state.count, 32); break; }
+          if (await page.locator("#travel-sentinel").isHidden()) {
+            assert.equal(state.count, 32);
+            if (width > 700) assert.equal(state.rows.length, 11);
+            break;
+          }
           await page.locator("#load-more-photos").evaluate(button => button.click());
         }
       }
@@ -358,7 +393,7 @@ async function checkHomepage(browser, origin, width, height) {
     const opener = desktopCulture[0];
     await cultureLinks.first().evaluate(link => link.click());
     await resizePage.setViewportSize({ width: 390, height: 950 });
-    await resizePage.waitForFunction(() => document.querySelector(".culture-card-wide").style.getPropertyValue("--photo-columns") === "6");
+    await resizePage.waitForFunction(() => !document.querySelector(".culture-card-wide").style.getPropertyValue("--photo-columns"));
     assertTwoColumnRows(await inspect(resizePage, ".culture-card"));
     assertTwoColumnRows(await inspect(resizePage, ".postcard"));
     const resizedPostcards = await hrefs(postcardLinks);

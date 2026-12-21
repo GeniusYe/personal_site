@@ -15,22 +15,58 @@
     return result;
   }
 
+  const columns = photo => photo.wide ? 2 : 1;
+  const rowWidth = row => row.reduce((sum, photo) => sum + columns(photo), 0);
+
+  // Estimate image heights in quarter-column increments. Near matches keep
+  // their shuffled order, while very different aspect ratios drift apart.
+  function heightBand(photo) {
+    return photo.width && photo.height ? Math.round(4 * columns(photo) * photo.height / photo.width) : 0;
+  }
+
   function shuffledPhotoRows(photos, random = Math.random) {
-    const wide = shuffled(photos.filter(photo => photo.wide), random);
+    const wide = photos.filter(photo => photo.wide);
     const single = shuffled(photos.filter(photo => !photo.wide), random);
+    const total = 2 * wide.length + single.length;
+    if (photos.length < 2) return photos.map(photo => [photo]);
+
+    // Reserve one portrait per three-column row. Six spaces fit as 3 + 3
+    // unless every photo is wide. Five spaces always fit as 3 + 2.
+    const threeColumnRows = total > 4 && total % 4 === 2 && single.length >= 2 ? 2 : total % 2;
+    const extra = single.splice(0, threeColumnRows);
+    // Each half-row holds either one landscape or two portraits.
+    const halves = shuffled(wide, random).map(photo => [photo]);
+    single.sort((a, b) => heightBand(a) - heightBand(b));
+    while (single.length) halves.push([single.pop(), single.pop()]);
+
+    const tail = [];
+    // Prefer a portrait pair over a lone landscape for a two-column ending.
+    if ((halves.length - threeColumnRows) % 2) tail.push(halves.pop());
+    const remaining = shuffled(halves, random);
+    for (const photo of extra) tail.unshift(shuffled([...remaining.pop(), photo], random));
+
     const rows = [];
-    while (wide.length && single.length) {
-      rows.push(shuffled([wide.pop(), single.pop()], random));
+    const height = half => Math.max(...half.map(heightBand));
+    remaining.sort((a, b) => height(a) - height(b));
+    while (remaining.length) rows.push(shuffled([...remaining.pop(), ...remaining.pop()], random));
+    return shuffled(rows, random).concat(tail);
+  }
+
+  // Session galleries have a fixed sequence. Keep adjacent photos together
+  // and move a boundary left when that balances the last two rows.
+  function orderedPhotoRows(photos) {
+    const rows = [];
+    for (const photo of photos) {
+      if (!rows.length || rowWidth(rows.at(-1)) + columns(photo) > 4) rows.push([]);
+      rows.at(-1).push(photo);
     }
-    while (single.length >= 3) rows.push(single.splice(0, 3));
-    // Avoid an oversized lone portrait: turn a final 3 + 1 into 2 + 2.
-    if (single.length === 1) {
-      const donor = rows.find(row => row.length === 3);
-      if (donor) single.unshift(donor.pop());
+    if (rows.length > 1) {
+      const previous = rows.at(-2), last = rows.at(-1);
+      if (rowWidth(previous) - rowWidth(last) > columns(previous.at(-1))) {
+        last.unshift(previous.pop());
+      }
     }
-    const remainingWideRows = [];
-    while (wide.length) remainingWideRows.push(wide.splice(0, 2));
-    return shuffled(rows, random).concat(remainingWideRows, single.length ? [single] : []);
+    return rows;
   }
 
   function twoColumnPhotoRows(photos) {
@@ -57,12 +93,14 @@
 
   function photoRowPlacements(rows) {
     return rows.flatMap(row => {
-      // On the six-track desktop grid, leave one track on either side of a pair.
-      if (row.length === 2 && row.every(photo => !photo.wide)) {
-        return [{ start: 2, span: 2 }, { start: 4, span: 2 }];
-      }
-      const total = row.reduce((sum, photo) => sum + (photo.wide ? 2 : 1), 0);
-      return row.map(photo => ({ span: 6 * (photo.wide ? 2 : 1) / total }));
+      // Two tracks per column allow half-column margins on both sides.
+      let start = 1 + 4 - rowWidth(row);
+      return row.map(photo => {
+        const span = 2 * columns(photo);
+        const placement = { start, span };
+        start += span;
+        return placement;
+      });
     });
   }
 
@@ -78,5 +116,5 @@
     return rowEnds.find(rowEnd => rowEnd >= requestedEnd) ?? total;
   }
 
-  return { shuffledPhotoRows, twoColumnPhotoRows, photoRowPlacements, photoRowEnds, photoBatchEnd };
+  return { shuffledPhotoRows, orderedPhotoRows, twoColumnPhotoRows, photoRowPlacements, photoRowEnds, photoBatchEnd };
 });

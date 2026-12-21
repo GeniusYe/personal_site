@@ -429,12 +429,14 @@
 
   function photoGridLayout(desktopRows) {
     const rows = twoColumnPhotoGrid.matches ? twoColumnPhotoRows(desktopRows.flat()) : desktopRows;
-    return { photos: rows.flat(), placements: photoRowPlacements(rows), rowEnds: photoRowEnds(rows) };
+    const placements = twoColumnPhotoGrid.matches ? [] : photoRowPlacements(rows);
+    return { photos: rows.flat(), placements, rowEnds: photoRowEnds(rows) };
   }
 
-  function placePhotoCard(card, { start, span }) {
-    card.style.setProperty("--photo-columns", span);
-    if (start) card.style.setProperty("--photo-start", start);
+  function placePhotoCard(card, placement) {
+    if (!placement) return;
+    card.style.setProperty("--photo-columns", placement.span);
+    card.style.setProperty("--photo-start", placement.start);
   }
 
   function element(tag, className, text) {
