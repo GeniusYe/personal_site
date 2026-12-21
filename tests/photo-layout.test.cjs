@@ -59,15 +59,6 @@ test("mixed tails avoid leaving a single landscape when a pair is possible", () 
   }
 });
 
-test("full rows group photos with similar displayed heights without cropping", () => {
-  const input = photos(0, 8).map(photo => ({ ...photo, width: 600, height: photo.id % 2 ? 900 : 600 }));
-  for (let seed = 0; seed < 10; seed++) {
-    const rows = shuffledPhotoRows(input, seededRandom(seed));
-    assert.equal(rows.length, 2);
-    for (const row of rows) assert(row.every(photo => photo.height === row[0].height));
-  }
-});
-
 test("session rows balance the ending without reordering a shoot", () => {
   for (const [pattern, expected] of [["11111", [3, 2]], ["111111", [3, 3]], ["11122", [3, 4]],
     ["11222", [4, 4]], ["1211", [3, 2]], ["2", [2]], ["", []]]) {

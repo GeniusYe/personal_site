@@ -534,12 +534,24 @@
     }
     galleryVideo.removeAttribute("poster");
   }
+  function makePhotoPreview(photo, alt) {
+    const img = element("img");
+    img.width = Number(photo.width) || 800;
+    img.height = Number(photo.height) || 1000;
+    img.loading = "lazy";
+    img.decoding = "async";
+    const retina = imageURL(photo.thumbnail2x);
+    if (retina) img.srcset = `${retina} 2x`;
+    setImage(img, photo.thumbnail || photo.src, alt);
+    return img;
+  }
   function renderGalleryImage() {
     const { items, index, mode } = galleryState;
     const photo = items[index];
     if (!photo) return;
     const isVideo = photo.type === "video";
     stopGalleryVideo();
+    $("#gallery-preview")?.remove();
     $("#gallery-image-error").hidden = true;
     $("#gallery-image").hidden = isVideo;
     galleryVideo.hidden = !isVideo;
@@ -552,7 +564,14 @@
       if (poster) galleryVideo.poster = poster;
       galleryVideo.src = imageURL(photo.src);
     } else {
-      setImage($("#gallery-image"), photo.src, photo.alt || photo.title || "Photograph");
+      const image = $("#gallery-image");
+      setImage(image, photo.src, photo.alt || photo.title || "Photograph");
+      // Keep the card visible while its full-resolution file is in flight.
+      if (!image.complete && (mode === "culture" || mode === "travel") && photo.thumbnail) {
+        const preview = makePhotoPreview(photo, "");
+        preview.id = "gallery-preview";
+        image.after(preview);
+      }
     }
     setText("#gallery-image-error", isVideo ? "This video couldn’t load. Try opening it below." : "This photo couldn’t load. Try opening the original below.");
     setText("#gallery-photo-title", photo.title || "");
@@ -583,8 +602,14 @@
       else if (selected.bottom > rail.bottom - 4) thumbnails.scrollTop += selected.bottom - rail.bottom + 4;
     }
   }
-  $("#gallery-image").addEventListener("error", () => { $("#gallery-image-error").hidden = false; });
-  $("#gallery-image").addEventListener("load", () => { $("#gallery-image-error").hidden = true; });
+  $("#gallery-image").addEventListener("error", () => {
+    $("#gallery-preview")?.remove();
+    $("#gallery-image-error").hidden = false;
+  });
+  $("#gallery-image").addEventListener("load", () => {
+    $("#gallery-preview")?.remove();
+    $("#gallery-image-error").hidden = true;
+  });
   galleryVideo.addEventListener("error", () => {
     if (galleryVideo.hasAttribute("src")) $("#gallery-image-error").hidden = false;
   });
@@ -662,6 +687,8 @@
   galleryDialog.addEventListener("close", () => {
     projectPlayer.replaceChildren();
     stopGalleryVideo();
+    $("#gallery-preview")?.remove();
+    $("#gallery-image").removeAttribute("src");
     toast.classList.remove("visible");
     document.body.append(toast);
     unlockScroll();
@@ -748,10 +775,7 @@
     const number = String(index + 1).padStart(2, "0");
     const placeholder = element("span", "image-placeholder", number);
     placeholder.setAttribute("aria-hidden", "true");
-    const img = element("img");
-    img.width = Number(photo.width) || 800; img.height = Number(photo.height) || 1000;
-    img.loading = "lazy"; img.decoding = "async";
-    setImage(img, photo.src, photo.alt || title);
+    const img = makePhotoPreview(photo, photo.alt || title);
     const expand = element("span", "photo-expand", "↗");
     expand.setAttribute("aria-hidden", "true");
     frame.append(placeholder, img, expand);
@@ -787,22 +811,17 @@
   }
 
   function makePostcard(photo, index) {
-    const figure = element("figure", `postcard${photo.wide ? " postcard-wide" : ""}${photo.square ? " postcard-square" : ""}${photo.originalFraming ? " postcard-original" : ""}`);
+    const figure = element("figure", `postcard${photo.wide ? " postcard-wide" : ""}`);
     placePhotoCard(figure, travelLayout.placements[index]);
     const link = outgoingLink(imageURL(photo.src), undefined, "postcard-open");
     link.setAttribute("aria-haspopup", "dialog");
     link.setAttribute("aria-controls", "gallery-dialog");
     link.setAttribute("aria-label", `View ${photo.title} photograph and details`);
     const frame = element("span", "postcard-image image-frame");
-    if (photo.originalFraming && photo.width && photo.height) {
-      frame.style.setProperty("--photo-aspect", `${photo.width} / ${photo.height}`);
-    }
     const placeholder = element("span", "image-placeholder", (photo.title || "Travel").split(",")[0]);
     placeholder.setAttribute("aria-hidden", "true");
-    const img = element("img");
-    img.width = Number(photo.width) || 800; img.height = Number(photo.height) || 1000;
-    img.loading = "lazy"; img.decoding = "async";
-    setImage(img, photo.src, photo.alt || photo.title);
+    const img = makePhotoPreview(photo, photo.alt || photo.title);
+    if (photo.thumbnailPosition) img.style.objectPosition = photo.thumbnailPosition;
     const expand = element("span", "photo-expand", "↗"); expand.setAttribute("aria-hidden", "true");
     frame.append(placeholder, img, expand);
     const caption = element("span", "postcard-caption");

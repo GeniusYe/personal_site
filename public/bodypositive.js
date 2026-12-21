@@ -107,8 +107,6 @@
     img.addEventListener('error', () => { img.classList.add('image-failed'); error.hidden = false; });
     img.addEventListener('load', () => {
       img.classList.remove('image-failed'); error.hidden = true;
-      // Natural proportions; no cropping or changes to the original image.
-      img.width = img.naturalWidth; img.height = img.naturalHeight;
     });
     const preview = validURL(isVideo(photo) ? photo.poster : photo.src, true);
     if (preview) img.src = preview;
@@ -155,8 +153,9 @@
       const grid = el('div', 'body-photo-grid');
       const { orderedPhotoRows, photoRowPlacements } = window.JIAJIE_PHOTO_LAYOUT;
       const placements = photoRowPlacements(orderedPhotoRows(items));
-      items.forEach(({p,i}, index) => {
+      items.forEach(({p,i,wide}, index) => {
         const card = makePhoto(p,i);
+        if (wide) card.classList.add('body-portrait-wide');
         card.style.setProperty('--photo-start', placements[index].start);
         card.style.setProperty('--photo-columns', placements[index].span);
         grid.append(card);

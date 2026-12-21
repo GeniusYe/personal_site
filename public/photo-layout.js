@@ -18,12 +18,6 @@
   const columns = photo => photo.wide ? 2 : 1;
   const rowWidth = row => row.reduce((sum, photo) => sum + columns(photo), 0);
 
-  // Estimate image heights in quarter-column increments. Near matches keep
-  // their shuffled order, while very different aspect ratios drift apart.
-  function heightBand(photo) {
-    return photo.width && photo.height ? Math.round(4 * columns(photo) * photo.height / photo.width) : 0;
-  }
-
   function shuffledPhotoRows(photos, random = Math.random) {
     const wide = photos.filter(photo => photo.wide);
     const single = shuffled(photos.filter(photo => !photo.wide), random);
@@ -36,7 +30,6 @@
     const extra = single.splice(0, threeColumnRows);
     // Each half-row holds either one landscape or two portraits.
     const halves = shuffled(wide, random).map(photo => [photo]);
-    single.sort((a, b) => heightBand(a) - heightBand(b));
     while (single.length) halves.push([single.pop(), single.pop()]);
 
     const tail = [];
@@ -46,8 +39,6 @@
     for (const photo of extra) tail.unshift(shuffled([...remaining.pop(), photo], random));
 
     const rows = [];
-    const height = half => Math.max(...half.map(heightBand));
-    remaining.sort((a, b) => height(a) - height(b));
     while (remaining.length) rows.push(shuffled([...remaining.pop(), ...remaining.pop()], random));
     return shuffled(rows, random).concat(tail);
   }

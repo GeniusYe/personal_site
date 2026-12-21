@@ -319,14 +319,18 @@ details[open] summary::after { rotate: 45deg; }
   display: grid;
   grid-template-columns: repeat(8,minmax(0,1fr));
   grid-auto-flow: row dense;
-  gap: clamp(32px, 3.6vw, 52px) clamp(14px, 1.8vw, 26px);
+  /* Four 10-unit portraits and three 1-unit gaps. A landscape spans 21
+     units, so both 5:7 and 3:2 frames are exactly 14 units tall. */
+  gap: clamp(32px, 3.6vw, 52px) calc(100% / 43);
   align-items: start;
 }
 .culture-card, .postcard { grid-column: var(--photo-start, auto) / span var(--photo-columns, 2); min-width: 0; overflow-wrap: anywhere; }
 .culture-card-wide, .postcard-wide { grid-column: var(--photo-start, auto) / span var(--photo-columns, 4); }
 .culture-open, .postcard-open { display: block; }
-.culture-image, .postcard-image { border-radius: clamp(14px, 1.7vw, 24px); }
-.culture-image img, .postcard-image img { width: 100%; height: auto; }
+.culture-image, .postcard-image { aspect-ratio: 5 / 7; border-radius: clamp(14px, 1.7vw, 24px); }
+.culture-card-wide .culture-image, .postcard-wide .postcard-image { aspect-ratio: 3 / 2; }
+.culture-image img, .postcard-image img { width: 100%; height: 100%; object-fit: cover; }
+.postcard-image img { object-position: 50% 85%; }
 .culture-caption { margin-top: 12px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .postcard-caption { display: block; margin-top: 12px; }
 .culture-name, .postcard-caption strong { font-size: clamp(18px, 1.7vw, 25px); line-height: 1.15; letter-spacing: -.035em; }
