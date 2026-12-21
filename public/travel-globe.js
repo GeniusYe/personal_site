@@ -40,11 +40,11 @@
             visits: { type: "geojson", data: config.visits }
           },
           layers: [
-            { id: "ocean", type: "background", paint: { "background-color": "#a8d2de" } },
+            { id: "ocean", type: "background", paint: { "background-color": "#17191f" } },
             { id: "countries", type: "fill", source: "countries", paint: {
-              "fill-color": ["case", ["get", "visited"], "#f5d7b8", "#efede7"], "fill-opacity": 1
+              "fill-color": ["case", ["get", "visited"], "#9c724b", "#363942"], "fill-opacity": 1
             } },
-            { id: "borders", type: "line", source: "countries", paint: { "line-color": "#ae8caa", "line-width": 0.6, "line-opacity": 0.8 } },
+            { id: "borders", type: "line", source: "countries", paint: { "line-color": "#191c21", "line-width": 0.6, "line-opacity": 0.8 } },
             { id: "visited-places", type: "heatmap", source: "visits", paint: {
               // Tight kernels keep single cities local, even in the globe overview.
               "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 0, 4, 1.4, 7, 3, 11, 5, 16],
@@ -54,9 +54,9 @@
                 0, "rgba(230, 190, 125, 0)",
                 0.03, "rgba(230, 190, 125, 0)",
                 0.1, "rgba(230, 190, 125, 0.55)",
-                0.25, "#d9ab5c",
-                0.5, "#b9863c",
-                1, "#8a602d"
+                0.25, "#ffc372",
+                0.5, "#ffd9a0",
+                1, "#fff3cc"
               ],
               "heatmap-opacity": 0.9
             } }
@@ -87,7 +87,7 @@
       ];
       regions.forEach(region => {
         document.getElementById(region.id).addEventListener("click", () => {
-          map.easeTo({ ...initial, center: region.center, duration: 700 });
+          map.easeTo({ ...initial, center: region.center, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700 });
         });
       });
       window.addEventListener("pagehide", event => { if (!event.persisted && !failed) map.remove(); }, { once: true });

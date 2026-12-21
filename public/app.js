@@ -119,7 +119,7 @@
     if (!["soundcloud.com", "www.soundcloud.com", "api.soundcloud.com"].includes(host)) return null;
     const params = new URLSearchParams({
       url: source,
-      color: "#314c3c",
+      color: "#a76a29",
       auto_play: "false",
       buying: "false",
       sharing: "false",
@@ -328,7 +328,7 @@
     if (!url) { notify("Publish this page first to share its public link."); return; }
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${config.profile.name} — A little of everything`, url });
+        await navigator.share({ title: `${config.profile.name} — A life beyond one label`, url });
         return;
       } catch (error) {
         if (error && error.name === "AbortError") return;
@@ -347,6 +347,27 @@
   setText("#instagram-handle", profile.instagramHandle);
   setText("#year", new Date().getFullYear());
   setImage($("#portrait"), profile.photo, profile.photoAlt || `Portrait of ${profile.name}`);
+  const menu = $(".menu-toggle");
+  const chapters = $("#chapters");
+  menu.hidden = false;
+  function closeMenu() { menu.setAttribute("aria-expanded", "false"); }
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+  });
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) closeMenu();
+  });
+  document.addEventListener("focusin", event => {
+    if (!chapters.contains(event.target) && event.target !== menu) closeMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      closeMenu();
+      menu.focus({ preventScroll: true });
+    }
+  });
+  window.matchMedia("(max-width: 880px)").addEventListener("change", closeMenu);
+
   const instagram = webURL(profile.instagram);
   if (instagram) $("#instagram-link").href = instagram;
   else $("#instagram-link").hidden = true;
@@ -370,7 +391,13 @@
     card.addEventListener("click", () => openSong(song, card));
     songList.append(card);
   }
-  if (!songs.length) $(".music-section").hidden = true;
+  $(".music-section").hidden = !songs.length;
+  if (songs.length) {
+    const listen = $("#listen");
+    listen.hidden = false;
+    listen.setAttribute("aria-label", `Listen to ${songs[0].title}`);
+    listen.addEventListener("click", () => openSong(songs[0], listen));
+  }
 
   // Shared song links open the listening room without auto-playing audio.
   function openSharedSong() {
@@ -393,7 +420,7 @@
   const hasTrailer = /^[\w-]{11}$/.test(project.youtubeTrailerId || "");
   const travel = config.travel || {};
   const culture = config.culture || {};
-  // Match the breakpoint for both photo grids in scroll.css.
+  // Match the breakpoint for both photo grids in home.css.
   const twoColumnPhotoGrid = window.matchMedia("(max-width: 700px)");
   // Shuffle once per page load, then pair those same photos for narrow screens.
   const travelRows = shuffledPhotoRows((Array.isArray(travel.photos) ? travel.photos : []).filter(p => p && imageURL(p.src)));
@@ -589,7 +616,8 @@
         travel.qualifier
       ].filter(Boolean).join(" · ")],
       culture: [culture.eyebrow || "Clothes & culture", culture.title || "Dressed for the journey.", culture.description || ""],
-      travel: ["The photo journal", "Postcards from the road", "A few moments, from a world of places."]
+      portrait: [profile.name, "Portraits", ""],
+      travel: ["Travel", "Postcards from the road", ""]
     };
     const [eyebrow, title, subtitle] = headings[mode] || headings.travel;
     if (mode === "project") renderProjectRelease();
@@ -666,16 +694,51 @@
   }, { passive: true });
   $("#gallery-stage").addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
 
+  // Keep the hero in editorial order even when the two galleries shuffle.
+  const hero = $("#home");
+  const swatches = $(".swatches", hero);
+  const portraitLink = $("#view-portrait");
+  const choices = [...swatches.querySelectorAll("button")];
+  const sourcePhotos = [...cultureLayout.photos, ...travelLayout.photos];
+  const portraits = choices.map(button => {
+    const { photo, place, portrait } = button.dataset;
+    const source = sourcePhotos.find(item => item.id === photo);
+    const img = $(".look." + portrait, hero);
+    // The Kente cover is a different frame from the same shoot.
+    const src = img.id === "portrait" ? img.src : imageURL(source?.src) || img.src;
+    return { title: place, src, alt: img.alt, credits: source?.credits };
+  });
+  portraitLink.href = portraits[0].src;
+  swatches.hidden = false;
+  choices.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      const look = button.dataset.portrait;
+      hero.dataset.look = look;
+      for (const option of choices) {
+        option.setAttribute("aria-pressed", String(option === button));
+      }
+      for (const photo of hero.querySelectorAll(".look")) {
+        photo.setAttribute("aria-hidden", String(!photo.classList.contains(look)));
+      }
+      setText("#look-place", button.dataset.place);
+      portraitLink.href = portraits[index].src;
+    });
+  });
+  portraitLink.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const index = choices.findIndex(button => button.getAttribute("aria-pressed") === "true");
+    if (openGallery(portraits, index, "portrait", portraitLink)) event.preventDefault();
+  });
+
   // Render the editable timeline. Unspecified historical dates are not invented.
   if (Array.isArray(config.story?.timeline)) {
     const list = $("#story-timeline");
     list.replaceChildren();
     config.story.timeline.forEach(item => {
       const li = element("li", "timeline-item");
-      const dot = element("span", "timeline-dot"); dot.setAttribute("aria-hidden", "true");
       const meta = element("div", "timeline-meta");
       meta.append(element("span", "", item.when), element("span", "", item.place));
-      li.append(dot, meta, element("h3", "", item.title), element("p", "", item.text));
+      li.append(meta, element("p", "", item.text));
       list.append(li);
     });
   }
@@ -687,7 +750,6 @@
   (Array.isArray(travel.latest) ? travel.latest : []).forEach(trip => {
     trip.places.forEach(place => {
       const stop = element("li", "latest-stop", place);
-      stop.tabIndex = 0;
       stop.dataset.date = trip.date;
       stop.setAttribute("aria-label", `${place}, ${trip.date}`);
       latest.append(stop);
@@ -809,18 +871,21 @@
       addTravelBatch(travelLayout.photos.length - travelRendered, false);
     }
   }
-  // Finish inserting rows before native anchor scrolling measures the NSFW entry.
+  // Both sections after the postcard grid need their final positions before jumping.
   // Images stay lazy-loaded; normal postcard browsing still uses batches.
-  for (const link of document.querySelectorAll('a[href="#body-positive"]')) {
+  const afterPostcards = ["#body-positive", "#hello"];
+  for (const link of chapters.querySelectorAll("a")) {
+    if (!afterPostcards.includes(link.hash)) continue;
     link.addEventListener("click", event => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       renderRemainingPostcards();
     });
   }
   window.addEventListener("hashchange", () => {
-    if (location.hash !== "#body-positive" || travelRendered === travelLayout.photos.length) return;
+    scheduleReadingUpdate();
+    if (!afterPostcards.includes(location.hash) || travelRendered === travelLayout.photos.length) return;
     renderRemainingPostcards();
-    $("#body-positive").scrollIntoView({ block: "start" });
+    $(location.hash).scrollIntoView({ block: "start" });
   });
   travelGrid.replaceChildren();
   $("#load-more-photos").addEventListener("click", () => {
@@ -831,7 +896,7 @@
     nextLink?.focus({ preventScroll: true });
   });
   addTravelBatch(travel.initialPhotos || 5, false);
-  if (location.hash === "#body-positive") renderRemainingPostcards();
+  if (afterPostcards.includes(location.hash)) renderRemainingPostcards();
   if ("IntersectionObserver" in window && travelRendered < travelLayout.photos.length) {
     travelObserver = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting) && !document.body.classList.contains("modal-open")) addTravelBatch(travel.batchSize);
@@ -974,7 +1039,7 @@
 
   if (projectPhotos.length) {
     const cover = projectPhotos[0];
-    setImage($("#project-cover"), cover.thumbnail || cover.src, cover.alt);
+    setImage($("#project-cover"), cover.src, cover.alt);
     $("#project-cover").width = Number(cover.width) || 1429;
     $("#project-cover").height = Number(cover.height) || 1056;
     projectCard.href = imageURL(cover.src);
@@ -1013,26 +1078,22 @@
   });
   const contact = config.contact || {};
   if (contact.title) setText("#closing-title", contact.title);
-  if (contact.subtitle) setText("#closing-subtitle", contact.subtitle);
-  if (instagram) $("#closing-instagram").href = instagram;
-  else $("#closing-instagram").hidden = true;
 
-  // Scrolling remains completely native: no scroll hijacking or fullscreen panels.
-  // A thin progress line and a current-chapter indicator provide orientation.
+  // Use the same section order for the mobile menu and desktop navigation.
+  const chapterLinks = [...chapters.querySelectorAll("a")];
   function updateReading() {
     if (document.body.classList.contains("modal-open") || document.body.classList.contains("consent-open")) return;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
-    $("#reading-progress").style.transform = `scaleX(${progress})`;
     let current = "home";
     const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const threshold = Math.max($(".masthead").getBoundingClientRect().bottom, scrollPadding) + 32;
-    for (const id of ["home", "story", "world", "culture", "postcards", "body-positive"]) {
+    for (const link of chapterLinks) {
+      const id = link.hash.slice(1);
       const node = document.getElementById(id);
       if (node && !node.hidden && node.getBoundingClientRect().top <= threshold) current = id;
     }
-    if (max > 0 && max - window.scrollY <= 1) current = "body-positive";
-    for (const link of document.querySelectorAll(".chapter-nav a")) {
+    if (max > 0 && max - window.scrollY <= 1) current = location.hash === "#hello" ? "hello" : "body-positive";
+    for (const link of chapterLinks) {
       const active = link.hash === `#${current}`;
       link.classList.toggle("is-active", active);
       if (active) link.setAttribute("aria-current", "location");

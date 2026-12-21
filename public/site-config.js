@@ -9,9 +9,9 @@ window.JIAJIE_SITE = {
     "name": "JiaJie",
     "handle": "everything.jiajie",
     "roles": "Engineer. Explorer. Creator.",
-    "bio": "A curious life, a few creative detours. Stories, travels, music, and the chapters still unfolding.",
+    "bio": "I grew up in Yantai, China. I worked at Facebook and Rockset, then took a break from engineering. I’m an actor and executive producer on the second season of the Nigerian series Boys Like Us.",
     "photo": "assets/profile/portrait.jpg",
-    "photoAlt": "JiaJie in a white and gold wrap, standing beside a stone column.",
+    "photoAlt": "JiaJie wearing white and gold Kente cloth and a black hat.",
     "instagram": "https://www.instagram.com/life_of_jiajie/",
     "instagramHandle": "@life_of_jiajie",
     "facebook": "https://www.facebook.com/yejiajie/"
@@ -77,44 +77,37 @@ window.JIAJIE_SITE = {
       {
         "when": "The beginning",
         "place": "Yantai, China",
-        "title": "Roots by the sea.",
-        "text": "I grew up in Yantai, Shandong. My story starts there."
+        "text": "I grew up in Yantai, on the coast of Shandong."
       },
       {
         "when": "At eighteen",
         "place": "Shanghai, China",
-        "title": "A bigger city. A new direction.",
         "text": "I moved to Shanghai to study software engineering at Fudan University."
       },
       {
-        "when": "The next move",
+        "when": "Graduate school",
         "place": "California, USA",
-        "title": "Across the Pacific.",
         "text": "I earned a master’s in computer science at the University of California, Irvine."
       },
       {
-        "when": "The engineering years",
+        "when": "Engineering",
         "place": "Facebook",
-        "title": "Building things that scale.",
         "text": "I spent several years working on large distributed systems at Facebook."
       },
       {
         "when": "Fall 2021",
         "place": "North Carolina A&T",
-        "title": "On the other side of the classroom.",
         "text": "As a visiting professor, I taught a computer science course."
       },
       {
-        "when": "The startup chapter",
+        "when": "Startup life",
         "place": "Rockset → a career break",
-        "title": "Choosing a different next step.",
         "text": "After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break."
       },
       {
-        "when": "Now & next",
-        "place": "Beyond one job title",
-        "title": "Making room for more.",
-        "text": "Travel, music, and television. Including a new chapter as executive producer and actor in Boys Like Us Season 2."
+        "when": "Television",
+        "place": "Boys Like Us",
+        "text": "I joined Boys Like Us for Season 2 as an executive producer and actor."
       }
     ]
   },
@@ -1100,7 +1093,6 @@ window.JIAJIE_SITE = {
     ]
   },
   "contact": {
-    "title": "The next chapter?",
-    "subtitle": "There’s always room for a good conversation."
+    "title": "Stay in touch."
   }
 };

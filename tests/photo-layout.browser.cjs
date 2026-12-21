@@ -78,11 +78,73 @@ function assertTwoColumnRows(state, unpaired = 0) {
   }
 }
 
+async function checkHomepage(browser, origin, width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+  const errors = [];
+  const galleryRequests = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/*", route => {
+    const url = route.request().url();
+    if (/bodypositive-data|assets\/bodypositive/.test(url)) galleryRequests.push(url);
+    return url.startsWith(origin + "/") ? route.continue() : route.abort();
+  });
+  await page.goto(origin);
+  assert.equal(await page.locator("iframe").count(), 0);
+  assert(await page.locator(".hero-tools").evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
+  for (const color of ["red", "silver", "gold"]) {
+    const swatch = page.locator(`[data-portrait="${color}"]`);
+    await swatch.click();
+    assert.equal(await swatch.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".swatches [aria-pressed=true]").count(), 1);
+    assert.equal(await page.locator("#home").getAttribute("data-look"), color);
+    const active = page.locator(`.look.${color}[aria-hidden=false]`);
+    await active.evaluate(img => img.decode());
+    await page.locator("#view-portrait").click();
+    assert.equal(await page.locator("#gallery-photo-title").textContent(), await swatch.getAttribute("data-place"));
+    assert(await page.locator("#gallery-credit").isVisible());
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement.id === "view-portrait");
+  }
+  await page.locator("#listen").click();
+  const player = page.locator("#soundcloud-slot iframe");
+  assert.equal(new URL(await player.getAttribute("src")).searchParams.get("auto_play"), "false");
+  await page.keyboard.press("Escape");
+  await player.waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.activeElement.id === "listen");
+  await page.locator(".story-link").click();
+  await page.locator(".story-details summary").click();
+  assert(await page.locator("#story-timeline").isVisible());
+
+  const menu = page.locator(".menu-toggle");
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.keyboard.press("Escape");
+    assert(await page.locator("#chapters").isHidden());
+    await menu.click();
+  }
+  await page.locator('#chapters a[href="#hello"]').click();
+  await page.waitForFunction(() => document.querySelector("#instagram-link").getBoundingClientRect().bottom <= innerHeight);
+  assert.equal(await page.locator(".postcard").count(), 32);
+  if (await menu.isVisible()) assert(await page.locator("#chapters").isHidden());
+  await page.locator("#body-positive-link").click();
+  assert(await page.locator("#body-consent-dialog").isVisible());
+  await page.locator("#consent-cancel").click();
+  await page.goto(origin + "/bodypositive.html");
+  assert(await page.locator("#body-consent-dialog").isVisible());
+  assert.deepEqual(galleryRequests, []);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(`PASS ${width}×${height}: portraits, song, timeline, navigation and gallery warning`);
+}
+
 (async () => {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}) });
   try {
+    for (const [width, height] of [[1440, 900], [390, 844], [667, 375], [320, 568]]) {
+      await checkHomepage(browser, origin, width, height);
+    }
     for (const width of [1440, 950, 768, 701, 700, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 950 } });
       const errors = [];
