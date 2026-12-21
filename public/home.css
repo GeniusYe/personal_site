@@ -250,7 +250,8 @@ details[open] summary::after { rotate: 45deg; }
 .project-card:hover img { scale: 1.04; }
 .project-card-copy { display: flex; flex-direction: column; width: 100%; padding: clamp(22px, 3vw, 44px); }
 .project-role, .show-meta { font-size: clamp(14px, 1.25vw, 19px); color: #ddd; }
-.project-card-title, .song-title { display: block; font-size: clamp(28px, 3.1vw, 46px); letter-spacing: -.045em; font-weight: 650; line-height: 1.06; margin: 8px 0; text-wrap: balance; }
+.project-card-title, .song-title { display: block; letter-spacing: -.045em; font-weight: 650; line-height: 1.06; text-wrap: balance; }
+.project-card-title { font-size: clamp(28px, 3.1vw, 46px); margin-block: 8px; }
 .project-discover { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: clamp(14px, 1.15vw, 17px); font-weight: 500; margin-top: clamp(16px, 2.8vw, 42px); }
 .project-arrow, .play-button { display: grid; place-items: center; background: #ffffff26; border-radius: 50%; color: white; width: 44px; height: 44px; font-size: 24px; transition: background .2s, color .2s; }
 .project-card:hover .project-arrow, .music-card:hover .play-button { background: white; color: black; }
@@ -258,18 +259,20 @@ details[open] summary::after { rotate: 45deg; }
   position: relative;
   display: grid;
   width: 100%;
-  grid-template-columns: clamp(110px, 18vw, 225px) 1fr auto;
+  grid-template-columns: clamp(96px, 12vw, 148px) 1fr auto;
   text-align: left;
   align-items: center;
-  gap: clamp(26px, 5vw, 80px);
+  gap: clamp(22px, 3vw, 44px);
   background: radial-gradient(ellipse at left top, #335344, transparent 80%), #0e1915;
   border-radius: 28px;
-  padding: clamp(24px, 4vw, 56px);
+  padding: clamp(16px, 2vw, 26px) clamp(24px, 3vw, 44px);
 }
 .music-section { margin-top: clamp(16px, 2vw, 32px); }
 .song-list { display: grid; gap: 16px; }
+.song-copy { line-height: 1.35; }
+.song-title { font-size: clamp(25px, 2.6vw, 38px); margin-block: 5px; }
 .song-meta, .song-eyebrow { font-size: 16px; color: #d2e0d6; }
-.song-card-description { margin-top: 12px; display: block; font-size: clamp(15px, 1.5vw, 21px); color: #c8d3cd; }
+.song-card-description { margin-top: 8px; display: block; font-size: clamp(15px, 1.4vw, 19px); color: #c8d3cd; }
 .song-art { border-radius: 12%; box-shadow: 0 12px 32px #0004; }
 .song-artwork { width: 100%; height: auto; }
 .play-button { width: clamp(56px, 6vw, 80px); height: auto; aspect-ratio: 1; }
@@ -367,10 +370,10 @@ details[open] summary::after { rotate: 45deg; }
   .project-photo-wrap img { height: 73%; }
   .project-photo-wrap::after, #podcast-card .project-photo-wrap::after { background: linear-gradient(transparent 30%, #151517 73%); }
   .song-meta, .song-eyebrow { font-size: 13px; }
-  .song-title { font-size: clamp(20px, 5.4vw, 27px); margin-block: 4px; }
+  .song-title { font-size: clamp(20px, 5.4vw, 27px); margin-block: 3px; }
   .song-card-description { display: none; }
   .play-button { width: 40px; }
-  .music-card { grid-template-columns: 20% 1fr auto; gap: 12px; padding: 22px 15px; border-radius: 20px; }
+  .music-card { grid-template-columns: min(20%, 84px) 1fr auto; gap: 12px; padding: 12px 15px; border-radius: 20px; }
   .culture-grid, .postcards-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px 14px; }
   .culture-card, .postcard { grid-column: span 1; }
   .culture-card-wide, .postcard-wide { grid-column: span 2; width: 100%; }
