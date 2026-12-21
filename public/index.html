@@ -16,11 +16,11 @@
 <link href="assets/favicon.svg?v=leaf" rel="icon" sizes="any" type="image/svg+xml"/>
 <link href="assets/apple-touch-icon.png?v=leaf" rel="apple-touch-icon" sizes="180x180"/>
 <link href="styles.css" rel="stylesheet"/>
-<link href="home.css?v=portrait-story" rel="stylesheet"/>
+<link href="home.css?v=kente" rel="stylesheet"/>
 <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet"/>
-<script defer="" src="site-config.js?v=portrait-story"></script>
+<script defer="" src="site-config.js?v=kente"></script>
 <script defer="" src="photo-layout.js"></script>
-<script defer="" src="app.js?v=portrait-bts"></script>
+<script defer="" src="app.js?v=kente"></script>
 <script defer="" src="travel-globe.js"></script>
 <link href="dialogs.css" rel="stylesheet"/>
 <script defer="" src="consent.js"></script>
@@ -54,70 +54,44 @@
   </div>
 </header>
 <main id="main">
-<section aria-labelledby="profile-name" class="hero" id="home" data-look="gold">
-  <!-- Contours in the coordinates of each photograph. The original files stay intact. -->
+<section aria-labelledby="profile-name" class="hero" id="home">
+  <!-- Trace the Kente portrait without altering the original photograph. -->
   <svg class="contours" aria-hidden="true" width="0" height="0">
     <defs>
       <clipPath id="kente" clipPathUnits="objectBoundingBox">
         <path transform="scale(.0009765625 .0006510417)" d="M294 940L300 900Q300 884 306 871L324 821 342 787 352 784Q372 736 395 711L417 694 418 690 461 679 465 680 460 676 462 677 455 670 457 671 453 663 456 664 453 657 455 656 454 650 456 651 455 645 457 646 456 641 459 635 458 635 461 627 461 623 464 618 466 610 466 602Q465 593 465 575L465 565Q465 558 470 548L470 541Q470 532 472 525L476 516Q474 505 481 494L490 479Q493 472 499 462L510 450 525 430 529 429 534 449 594 472 615 461Q620 464 623 489L627 501Q638 514 632 531L628 546 624 549 618 566 610 572Q609 582 603 594Q595 609 592 627L610 633Q618 620 645 623Q643 614 647 610Q662 611 676 626L686 627 708 647Q736 658 748 671L769 698 788 727 799 735 810 755 816 777 828 800 838 852 843 905 836 977 844 1017 833 1043 836 1081 840 1127 876 1274 930 1536H242Z"/>
       </clipPath>
-      <clipPath id="ao-dai" clipPathUnits="objectBoundingBox">
-        <path transform="scale(.001388889 .00077962)" d="M305 900L309 841Q271 837 252 801L238 733 232 723 236 695 255 676Q270 660 287 645Q306 631 337 630L343 619 344 600 355 580 368 569 366 546 358 512 355 497 347 476Q335 446 348 448L341 413Q337 375 365 353Q388 330 426 336Q486 339 493 421Q514 411 505 470L497 477 498 521 529 518 535 542 578 568Q608 577 620 631L615 705 623 739 614 759 603 771 600 809 599 814 600 900 700 1290H0Z"/>
-      </clipPath>
-      <clipPath id="jacket" clipPathUnits="objectBoundingBox">
-        <path transform="scale(.001388889 .001388889) translate(-720 0)" d="M982 725L994 668 1013 590 984 552 975 556 951 506 955 478 967 442 982 414 987 365Q989 344 1002 343L1044 328 1088 293 1082 262Q1072 266 1063 240Q1059 223 1067 225L1064 193Q1066 177 1079 167L1099 154 1119 149 1136 151 1155 159 1166 172 1175 196 1176 203 1175 205 1182 232 1181 251 1184 266 1181 280 1177 298 1203 315 1262 336Q1271 341 1276 365L1282 413 1293 490 1291 547 1271 625 1235 686 1228 685 1221 723Z"/>
-      </clipPath>
     </defs>
   </svg>
   <div class="hero-stage">
     <h1 id="profile-name">JiaJie</h1>
-    <div class="portraits">
-      <img class="look gold" id="portrait" src="assets/profile/portrait.jpg" width="1024" height="1536" alt="JiaJie wearing white and gold Kente cloth and a black hat." fetchpriority="high"/>
-      <img class="look red" src="assets/culture/cultural-appreciation-01.jpg" width="1437" height="2560" alt="JiaJie wearing a red and gold Áo Dài." aria-hidden="true" fetchpriority="low"/>
-      <img class="look silver" src="assets/postcards/marrakech.webp" width="1440" height="1440" alt="JiaJie in a patterned jacket in Marrakech." aria-hidden="true" fetchpriority="low"/>
-    </div>
+    <a href="assets/profile/portrait.jpg" id="view-portrait" aria-haspopup="dialog" aria-controls="gallery-dialog" aria-label="View full portrait and credits">
+      <img id="portrait" src="assets/profile/portrait.jpg" width="1024" height="1536" alt="JiaJie wearing white and gold Kente cloth and a black hat." fetchpriority="high"/>
+    </a>
   </div>
   <div class="hero-copy">
     <p id="profile-roles">Engineer. Explorer. Creator.</p>
-    <div class="hero-actions">
-      <a class="story-link" href="#story">My story <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a>
-      <button class="listen-link" id="listen" aria-haspopup="dialog" aria-controls="music-dialog" hidden type="button">
-        <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" fill="currentColor"><path d="M1 2Q1 0 3 1L13 7Q14.6 8 13 9L3 15Q1 16 1 14Z"/></svg> Listen
-      </button>
-    </div>
-  </div>
-  <div class="hero-tools">
-    <a class="look-caption" href="assets/profile/portrait.jpg" id="view-portrait" aria-haspopup="dialog" aria-controls="gallery-dialog">
-      <svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15.7 8c0 4.7-6.7 10.6-6.7 10.6S2.3 12.7 2.3 8a6.7 6.7 0 1 1 13.4 0Z"/><circle cx="9" cy="8" r="2.4"/></svg>
-      <span class="sr-only">View portrait from </span>
-      <span id="look-place" aria-live="polite">Côte d’Ivoire</span>
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
-    </a>
-    <div class="swatches" role="group" aria-label="Choose a portrait" hidden>
-      <button type="button" data-portrait="gold" data-photo="culture-08" data-place="Côte d’Ivoire" aria-pressed="true" aria-label="White and gold Kente, Côte d’Ivoire"></button>
-      <button type="button" data-portrait="red" data-photo="culture-01" data-place="Vietnam" aria-pressed="false" aria-label="Red Áo Dài, Vietnam"></button>
-      <button type="button" data-portrait="silver" data-photo="marrakech" data-place="Marrakech, Morocco" aria-pressed="false" aria-label="Patterned jacket, Marrakech, Morocco"></button>
-    </div>
+    <p class="profile-location">
+      <svg width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15.7 8c0 4.7-6.7 10.6-6.7 10.6S2.3 12.7 2.3 8a6.7 6.7 0 1 1 13.4 0Z"/><circle cx="9" cy="8" r="2.4"/></svg>
+      <span id="profile-location">New York</span>
+    </p>
+    <a class="story-link" href="#story">My story <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a>
   </div>
 </section>
-<section aria-labelledby="story-title" class="story-chapter" id="story">
+<section aria-labelledby="story-title" id="story">
   <div class="bio">
-    <figure>
-      <img loading="lazy" decoding="async" width="1920" height="1280" src="assets/postcards/brooklyn.jpg" alt="JiaJie on the Brooklyn waterfront by the Manhattan Bridge."/>
-      <figcaption class="photo-credit">Brooklyn, New York · <a href="https://www.instagram.com/iamchadbailey/" target="_blank" rel="noopener noreferrer">@iamchadbailey</a></figcaption>
-    </figure>
-    <div>
-      <h2 id="story-title">My story.</h2>
-      <ol class="timeline" id="story-timeline">
-        <li class="timeline-item"><div class="timeline-meta"><span>The beginning</span><span>Yantai, China</span></div><p>I grew up in Yantai, on the coast of Shandong.</p></li>
-        <li class="timeline-item"><div class="timeline-meta"><span>At eighteen</span><span>Shanghai, China</span></div><p>I moved to Shanghai to study software engineering at Fudan University.</p></li>
-        <li class="timeline-item"><div class="timeline-meta"><span>Graduate school</span><span>California, USA</span></div><p>I earned a master’s in computer science at the University of California, Irvine.</p></li>
-        <li class="timeline-item"><div class="timeline-meta"><span>Engineering</span><span>Facebook</span></div><p>I spent several years working on large distributed systems at Facebook.</p></li>
-        <li class="timeline-item"><div class="timeline-meta"><span>Fall 2021</span><span>North Carolina A&amp;T</span></div><p>As a visiting professor, I taught a computer science course.</p></li>
-        <li class="timeline-item"><div class="timeline-meta"><span>Startup life</span><span>Rockset → a career break</span></div><p>After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break.</p></li>
-        <li class="timeline-item"><div class="timeline-meta"><span>Television</span><span>Boys Like Us</span></div><p>I joined Boys Like Us for Season 2 as an executive producer and actor.</p></li>
-      </ol>
-    </div>
+    <header class="story-intro">
+      <p class="eyebrow">My story</p>
+      <h2 id="story-title">A few chapters.<br/><em>Still unfolding.</em></h2>
+    </header>
+    <ol class="timeline" id="story-timeline">
+      <li class="timeline-item"><div class="timeline-meta"><span>The beginning</span><span>Yantai, China</span></div><p>I grew up in Yantai, on the coast of Shandong.</p></li>
+      <li class="timeline-item"><div class="timeline-meta"><span>At eighteen</span><span>Shanghai, China</span></div><p>I moved to Shanghai to study software engineering at Fudan University.</p></li>
+      <li class="timeline-item"><div class="timeline-meta"><span>Graduate school</span><span>California, USA</span></div><p>I earned a master’s in computer science at the University of California, Irvine.</p></li>
+      <li class="timeline-item"><div class="timeline-meta"><span>Engineering</span><span>Facebook</span></div><p>I spent several years working on large distributed systems at Facebook.</p></li>
+      <li class="timeline-item"><div class="timeline-meta"><span>Fall 2021</span><span>North Carolina A&amp;T</span></div><p>As a visiting professor, I taught a computer science course.</p></li>
+      <li class="timeline-item"><div class="timeline-meta"><span>Startup life</span><span>Rockset → a career break</span></div><p>After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break.</p></li>
+    </ol>
   </div>
 </section>
 <section id="featured" aria-labelledby="projects-title">

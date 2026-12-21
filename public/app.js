@@ -343,6 +343,7 @@
   setText("#footer-name", profile.name);
   setText("#profile-wordmark", profile.name);
   setText("#profile-roles", profile.roles);
+  setText("#profile-location", profile.location);
   setText("#instagram-handle", profile.instagramHandle);
   setText("#year", new Date().getFullYear());
   setImage($("#portrait"), profile.photo, profile.photoAlt || `Portrait of ${profile.name}`);
@@ -391,12 +392,6 @@
     songList.append(card);
   }
   $(".music-section").hidden = !songs.length;
-  if (songs.length) {
-    const listen = $("#listen");
-    listen.hidden = false;
-    listen.setAttribute("aria-label", `Listen to ${songs[0].title}`);
-    listen.addEventListener("click", () => openSong(songs[0], listen));
-  }
 
   // Shared song links open the listening room without auto-playing audio.
   function openSharedSong() {
@@ -615,7 +610,7 @@
         travel.qualifier
       ].filter(Boolean).join(" · ")],
       culture: [culture.eyebrow || "Clothes & culture", culture.title || "Dressed for the journey.", culture.description || ""],
-      portrait: [profile.name, "Portraits", ""],
+      portrait: [profile.name, "Portrait", ""],
       travel: ["Travel", "Postcards from the road", ""]
     };
     const [eyebrow, title, subtitle] = headings[mode] || headings.travel;
@@ -693,40 +688,15 @@
   }, { passive: true });
   $("#gallery-stage").addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
 
-  // Keep the hero in editorial order even when the two galleries shuffle.
-  const hero = $("#home");
-  const swatches = $(".swatches", hero);
+  // The opening portrait and the Kente photograph share the same shoot credits.
   const portraitLink = $("#view-portrait");
-  const choices = [...swatches.querySelectorAll("button")];
-  const sourcePhotos = [...cultureLayout.photos, ...travelLayout.photos];
-  const portraits = choices.map(button => {
-    const { photo, place, portrait } = button.dataset;
-    const source = sourcePhotos.find(item => item.id === photo);
-    const img = $(".look." + portrait, hero);
-    // The Kente cover is a different frame from the same shoot.
-    const src = img.id === "portrait" ? img.src : imageURL(source?.src) || img.src;
-    return { title: place, src, alt: img.alt, credits: source?.credits };
-  });
-  portraitLink.href = portraits[0].src;
-  swatches.hidden = false;
-  choices.forEach((button, index) => {
-    button.addEventListener("click", () => {
-      const look = button.dataset.portrait;
-      hero.dataset.look = look;
-      for (const option of choices) {
-        option.setAttribute("aria-pressed", String(option === button));
-      }
-      for (const photo of hero.querySelectorAll(".look")) {
-        photo.setAttribute("aria-hidden", String(!photo.classList.contains(look)));
-      }
-      setText("#look-place", button.dataset.place);
-      portraitLink.href = portraits[index].src;
-    });
-  });
+  const portrait = $("#portrait");
+  const shoot = cultureLayout.photos.find(photo => photo.id === profile.shootId);
+  portraitLink.href = portrait.src;
   portraitLink.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const index = choices.findIndex(button => button.getAttribute("aria-pressed") === "true");
-    if (openGallery(portraits, index, "portrait", portraitLink)) event.preventDefault();
+    const photo = { title: shoot?.location, src: portrait.src, alt: portrait.alt, credits: shoot?.credits };
+    if (openGallery([photo], 0, "portrait", portraitLink)) event.preventDefault();
   });
 
   // Render the editable timeline. Unspecified historical dates are not invented.

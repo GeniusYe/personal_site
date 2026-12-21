@@ -9,6 +9,8 @@ window.JIAJIE_SITE = {
     "name": "JiaJie",
     "handle": "everything.jiajie",
     "roles": "Engineer. Explorer. Creator.",
+    "location": "New York",
+    "shootId": "culture-08",
     "photo": "assets/profile/portrait.jpg",
     "photoAlt": "JiaJie wearing white and gold Kente cloth and a black hat.",
     "instagram": "https://www.instagram.com/life_of_jiajie/",
@@ -102,11 +104,6 @@ window.JIAJIE_SITE = {
         "when": "Startup life",
         "place": "Rockset → a career break",
         "text": "After 2½ years at Rockset and its acquisition by OpenAI, I chose a career break."
-      },
-      {
-        "when": "Television",
-        "place": "Boys Like Us",
-        "text": "I joined Boys Like Us for Season 2 as an executive producer and actor."
       }
     ]
   },

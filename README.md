@@ -6,8 +6,8 @@ A static, two-page personal website. No framework, package install, backend, or 
 
 - Eighteen Instagram-derived photos now use exact matches from the owner's 2022–2026 photo library: fourteen postcards, the Lagos Agbada portrait, and three Chicago portraits. The postcard cards show their full original framing, and landscape originals use the wide layout. Seventeen source files are copied byte for byte; Amsterdam has a lighter JPEG copy with its full 9504 × 6336 dimensions. The Hawaii original is still awaiting its folder location. Original filenames and hashes are recorded in `docs/photo-originals.json` and `SOURCES.md`.
 - The outbound “my website” card has been removed. This is the main website.
-- The opening portrait has three color swatches. Selecting one changes the photograph, lighting, lettering color and location. The location opens the uncropped photographs with credits. Listen opens the featured song. All motion respects reduced-motion preferences.
-- My story shows the full timeline directly under its heading. Projects groups the series, podcast and music. The show cards display JiaJie’s role above each title and stack on mobile.
+- The opening shows the white and gold Kente portrait and JiaJie’s location in New York. Select the portrait to open the original photograph with credits. All motion respects reduced-motion preferences.
+- My story pairs “A few chapters. Still unfolding.” with the full timeline. Projects groups the series, podcast and music. The show cards display JiaJie’s role above each title and stack on mobile.
 - The Baddie Uncle Show with CJ Bomberr credits JiaJie as executive producer under the name The Genius Ye. Its dialog includes the original flyer and links to the show preview, interviews, YouTube channel and Instagram. The card opens the YouTube channel when JavaScript is disabled.
 - The Boys Like Us Season 2 card and shared links open “Behind the scenes” with three production photographs, the Season 2 poster, four behind-the-scenes photographs and one video. Selecting “Trailer” loads the official trailer with autoplay off. “YouTube playlist” opens the full season playlist in a new tab. Switching views or closing the dialog stops playback. The playlist and both trailer links also work without JavaScript.
 - The story timeline, travel map, progressively loaded travel gallery, music player, and contact links remain.
@@ -103,7 +103,7 @@ The site filenames below are relative to `public/`; `PHOTO-CREDITS-AUDIT.md` rem
 - `index.html`: homepage markup and content-warning text.
 - `bodypositive.html`: gallery entry page and the matching warning text. Keep the two warnings consistent when editing.
 - `styles.css` holds shared type and layout rules. The homepage is styled in `home.css` and both pages use `dialogs.css` for overlays.
-- Each hero image has an inline SVG clipping path in `index.html` tailored to that specific image. When replacing a portrait, match the path, dimensions and CSS placement to the new source. The swatch’s `data-photo` references the gallery entry used for credits. The Kente portrait uses the profile image from the same shoot. The Marrakech portrait uses the existing small WebP for display and opens the full original.
+- The opening portrait uses a custom SVG clipping path in `index.html`. When replacing it, match the path, dimensions and CSS placement to the new source. In `site-config.js`, `profile.location` sets the home city and `profile.shootId` selects the Style photo that provides the shoot location and credits.
 - `bodypositive.css`: photography-page layout.
 - `app.js`: homepage interactions.
 - `consent.js`: the shared warning and navigation behavior.

@@ -98,31 +98,32 @@ async function checkHomepage(browser, origin, width, height) {
   });
   await page.goto(origin);
   assert.equal(await page.locator("iframe").count(), 0);
-  assert(await page.locator(".hero-tools").evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
-  for (const color of ["red", "silver", "gold"]) {
-    const swatch = page.locator(`[data-portrait="${color}"]`);
-    await swatch.click();
-    assert.equal(await swatch.getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator(".swatches [aria-pressed=true]").count(), 1);
-    assert.equal(await page.locator("#home").getAttribute("data-look"), color);
-    const active = page.locator(`.look.${color}[aria-hidden=false]`);
-    await active.evaluate(img => img.decode());
-    await page.locator("#view-portrait").click();
-    assert.equal(await page.locator("#gallery-photo-title").textContent(), await swatch.getAttribute("data-place"));
-    assert(await page.locator("#gallery-credit").isVisible());
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.activeElement.id === "view-portrait");
-  }
-  await page.locator("#listen").click();
+  assert(await page.locator(".story-link").evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
+  assert.equal(await page.locator("#home img").count(), 1);
+  assert.equal(await page.locator("#home button").count(), 0);
+  assert.equal(await page.locator("#profile-location").textContent(), "New York");
+  const portrait = page.locator("#portrait");
+  await portrait.evaluate(img => img.decode());
+  await page.locator("#view-portrait").click();
+  assert.equal(await page.locator("#gallery-image").getAttribute("src"), await portrait.getAttribute("src"));
+  assert(await page.locator("#gallery-credit").isVisible());
+  assert(await page.locator(".gallery-controls").isHidden());
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement.id === "view-portrait");
+  await page.locator(".story-link").click();
+  assert.equal(await page.locator("#story details, #profile-bio, #story img").count(), 0);
+  assert.equal(await page.locator("#story-title").innerText(), "A few chapters.\nStill unfolding.");
+  assert(await page.locator("#story-timeline").isVisible());
+  assert.doesNotMatch(await page.locator("#story-timeline").textContent(), /Television/);
+  assert(await page.locator("#story-timeline li").last().isVisible());
+
+  const song = page.locator("#featured .music-card").first();
+  await song.click();
   const player = page.locator("#soundcloud-slot iframe");
   assert.equal(new URL(await player.getAttribute("src")).searchParams.get("auto_play"), "false");
   await page.keyboard.press("Escape");
   await player.waitFor({ state: "detached" });
-  await page.waitForFunction(() => document.activeElement.id === "listen");
-  await page.locator(".story-link").click();
-  assert.equal(await page.locator("#story details, #profile-bio").count(), 0);
-  assert(await page.locator("#story-title + #story-timeline").isVisible());
-  assert(await page.locator("#story-timeline li").last().isVisible());
+  await page.waitForFunction(() => document.activeElement.matches(".music-card"));
 
   const menu = page.locator(".menu-toggle");
   if (await menu.isVisible()) {
