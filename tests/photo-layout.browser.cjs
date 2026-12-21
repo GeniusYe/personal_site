@@ -29,8 +29,10 @@ async function inspect(page, selector) {
     const rows = [];
     for (const card of cards) {
       const rect = card.getBoundingClientRect();
-      let row = rows.find(row => Math.abs(row.top - rect.top) < 1);
-      if (!row) { row = { top: rect.top, cards: [], span: 0 }; rows.push(row); }
+      // Measure the grid position independently of the scroll reveal transform.
+      const top = card.offsetTop;
+      let row = rows.find(row => row.top === top);
+      if (!row) { row = { top, cards: [], span: 0 }; rows.push(row); }
       const wide = card.matches(".postcard-wide,.culture-card-wide") ||
         (card.matches(".body-portrait") && card.style.getPropertyValue("--photo-columns") === "4");
       const style = getComputedStyle(card);

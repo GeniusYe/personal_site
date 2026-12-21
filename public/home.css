@@ -180,6 +180,8 @@
       animation-timeline: view();
       animation-range: entry 0% entry min(22vh, 45%);
     }
+    /* Photos in a row enter together even when their captions have different heights. */
+    .culture-card, .postcard { animation-range-end: entry min(22vh, 200px); }
   }
 }
 @keyframes light-up { from { filter: brightness(.68); } }
