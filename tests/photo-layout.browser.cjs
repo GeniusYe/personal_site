@@ -25,7 +25,8 @@ async function inspect(page, selector) {
   return page.locator(selector).evaluateAll(cards => {
     const grid = cards[0]?.parentElement;
     const gridRect = grid?.getBoundingClientRect();
-    const gap = grid ? parseFloat(getComputedStyle(grid).columnGap) : 0;
+    const gapValue = grid ? getComputedStyle(grid).columnGap : "0px";
+    const gap = parseFloat(gapValue) * (gapValue.endsWith("%") ? gridRect.width / 100 : 1);
     const rows = [];
     for (const card of cards) {
       const rect = card.getBoundingClientRect();
@@ -38,7 +39,8 @@ async function inspect(page, selector) {
       const style = getComputedStyle(card);
       const span = [style.gridColumnStart, style.gridColumnEnd].find(value => value.startsWith("span "));
       row.span += Number(span?.slice(5));
-      row.cards.push({ wide, width: rect.width, left: rect.left - gridRect.left });
+      const frame = card.querySelector(".image-frame, .body-portrait-button");
+      row.cards.push({ wide, width: rect.width, left: rect.left - gridRect.left, frameHeight: frame?.offsetHeight });
     }
     return { rows, gridWidth: gridRect?.width, gap, count: cards.length, unique: new Set(cards.map(card => card.querySelector("img").getAttribute("src"))).size, overflow: document.documentElement.scrollWidth > innerWidth };
   });
@@ -46,12 +48,14 @@ async function inspect(page, selector) {
 
 function assertDesktopRows(state, widths = state.rows.map(() => 4)) {
   const pitch = (state.gridWidth + state.gap) / 4;
+  const frameHeight = (pitch - state.gap) * 7 / 5;
   assert(!state.overflow);
   assert.deepEqual(state.rows.map(row => row.span / 2), widths);
   for (const row of state.rows) {
     let column = (4 - row.span / 2) / 2;
     for (const card of row.cards) {
       const size = card.wide ? 2 : 1;
+      assert(Math.abs(card.frameHeight - frameHeight) < 1, "all portrait and landscape photos align");
       assert(Math.abs(card.width - (size * pitch - state.gap)) < 1, "each card has the right span");
       assert(Math.abs(card.left - column * pitch) < 1, "rows are centered and have no internal holes");
       column += size;
@@ -114,6 +118,60 @@ async function checkSessionLayout(browser, origin) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.close();
   console.log("PASS session order, centered short rows and full mixed rows with placeholder images");
+}
+
+async function checkPhotoPreviews(browser, origin, deviceScaleFactor, javaScriptEnabled = true) {
+  const page = await browser.newPage({
+    viewport: { width: deviceScaleFactor === 1 ? 1440 : 390, height: 900 },
+    deviceScaleFactor, javaScriptEnabled, reducedMotion: "reduce"
+  });
+  const requests = [];
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (/^\/assets\/(postcards|culture)\//.test(url.pathname)) requests.push(url.pathname);
+  });
+  await page.goto(origin + "/#hello");
+  const images = page.locator(".culture-image img, .postcard-image img");
+  assert.equal(await images.count(), 45);
+  const cards = await images.evaluateAll(nodes => Promise.all(nodes.map(async img => {
+    img.loading = "eager";
+    await img.decode();
+    const wide = img.closest(".culture-card-wide, .postcard-wide");
+    return {
+      preview: new URL(img.currentSrc).pathname, original: img.closest("a").pathname,
+      ratio: img.offsetWidth / img.offsetHeight, expected: wide ? 3 / 2 : 5 / 7,
+      fit: getComputedStyle(img).objectFit
+    };
+  })));
+  assert.equal(new Set(cards.map(card => card.preview)).size, 45);
+  for (const card of cards) {
+    const suffix = deviceScaleFactor === 1 ? ".webp" : "-2x.webp";
+    assert.equal(card.preview, card.original.replace(/\/([^/]+?)(?:-original)?\.(jpg|png)$/, "/previews/$1" + suffix));
+    assert(Math.abs(card.ratio - card.expected) < 0.01);
+    assert.equal(card.fit, "cover");
+  }
+  assert(requests.every(url => url.endsWith(".webp")), "browsing the grids never requests an original");
+  if (javaScriptEnabled) {
+    // Hold the large file so the viewer has to show the cached WebP first.
+    const card = cards.find(item => item.original.endsWith("/cairo.jpg"));
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route(origin + card.original, async route => { await gate; await route.continue(); });
+    try {
+      await page.locator('a[href$="/cairo.jpg"].postcard-open').evaluate(link => link.click());
+      const preview = page.locator("#gallery-preview");
+      await preview.evaluate(img => img.decode());
+      assert.equal(await preview.evaluate(img => new URL(img.currentSrc).pathname), card.preview);
+      assert.equal(await page.locator("#gallery-original").evaluate(link => link.pathname), card.original);
+    } finally { release(); }
+    const original = page.locator("#gallery-image");
+    await original.evaluate(img => img.decode());
+    await page.locator("#gallery-preview").waitFor({ state: "detached" });
+    assert.equal(await original.evaluate(img => new URL(img.currentSrc).pathname), card.original);
+    assert.equal(await original.evaluate(img => getComputedStyle(img).objectFit), "contain");
+  }
+  await page.close();
+  console.log(`PASS ${deviceScaleFactor}x gallery crops and WebP previews (JavaScript ${javaScriptEnabled})`);
 }
 
 async function checkHomepage(browser, origin, width, height) {
@@ -188,6 +246,9 @@ async function checkHomepage(browser, origin, width, height) {
   const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}) });
   try {
     await checkSessionLayout(browser, origin);
+    await checkPhotoPreviews(browser, origin, 1);
+    await checkPhotoPreviews(browser, origin, 2);
+    await checkPhotoPreviews(browser, origin, 1, false);
     for (const [width, height] of [[1440, 900], [390, 844], [667, 375], [320, 568]]) {
       await checkHomepage(browser, origin, width, height);
     }
