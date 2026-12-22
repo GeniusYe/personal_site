@@ -4,6 +4,7 @@ const fs = require("node:fs/promises");
 const http = require("node:http");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const { visitedCountryCodes } = require("../docs/travel-globe-source.json");
 
 const publicDir = path.resolve(__dirname, "../public");
 const mime = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".geojson": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
@@ -32,6 +33,22 @@ async function assertUnavailable(page) {
   assert.deepEqual(await mapState(page), { unavailable: true, loading: false, globe: false, controls: false });
   assert.equal(await page.locator(".world-map-visual img").count(), 0);
   assert.equal(await page.locator("#globe-unavailable a").getAttribute("href"), "https://beeneverywhere.net/user/GeniusYe");
+}
+
+async function assertCyprusRegions(page) {
+  const regions = await page.evaluate(async () => {
+    const map = window.__travelMap;
+    const idle = map.once("idle");
+    map.jumpTo({ center: [33.46, 35.09], zoom: map.getMaxZoom() });
+    await idle;
+    // Sample inside each polygon, away from the border and the visit markers.
+    return [[33.78, 35.23], [33.03, 34.87]].map(point => {
+      const [region] = map.queryRenderedFeatures(map.project(point), { layers: ["countries"] });
+      return region.properties;
+    });
+  });
+  assert.deepEqual(regions.map(region => region.code), ["XC", "CY"]);
+  for (const region of regions) assert.equal(region.visited, visitedCountryCodes.includes(region.code), region.name);
 }
 
 (async () => {
@@ -102,6 +119,8 @@ async function assertUnavailable(page) {
         await page.waitForFunction(() => !window.__travelMap.isMoving());
         await page.locator(".world-map-card").screenshot({ path: process.env.GLOBE_SCREENSHOT });
       }
+      await assertCyprusRegions(page);
+      console.log(`PASS ${width}px: Northern Cyprus and Cyprus match their separate visit codes`);
       await page.close();
     }
     const noJs = await browser.newPage({ javaScriptEnabled: false });
