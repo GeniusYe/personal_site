@@ -13,6 +13,8 @@ VERSION = "6.14.0"
 PROFILE = "https://beeneverywhere.net/user/GeniusYe"
 VISITS = "https://beeneverywhere.net/query-visits/GeniusYe"
 COUNTRIES = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
+# Natural Earth ADM0_A3 to BeenEverywhere codes where the two-letter code is missing.
+VISIT_CODE_FALLBACKS = {"KOS": "XK", "CYN": "XC"}
 
 def download(url):
     if os.name == "nt":
@@ -49,7 +51,7 @@ def main():
         properties = feature["properties"]
         code = properties.get("ISO_A2_EH") or properties.get("ISO_A2")
         if code == "-99":
-            code = {"KOS": "XK"}.get(properties.get("ADM0_A3"), code)
+            code = VISIT_CODE_FALLBACKS.get(properties.get("ADM0_A3"), code)
         features.append({"type": "Feature", "properties": {"name": properties["NAME"], "code": code, "visited": code in visited},
                          "geometry": {"type": feature["geometry"]["type"], "coordinates": round_coordinates(feature["geometry"]["coordinates"])}})
     save_json(ROOT / "public/assets/globe/countries.geojson", {"type": "FeatureCollection", "features": features})
